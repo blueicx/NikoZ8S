@@ -1,0 +1,41 @@
+# Proprietary firmware and extracted components
+*.bin
+*.bi
+**/decoded/**
+
+# Firmware packages and archives
+*.exe
+*.dmg
+*.zip
+*.7z
+*.tar
+*.tar.gz
+
+# Local references and evidence that may contain proprietary data
+external/
+**/evidence/decoded/
+**/evidence/meow-candidates/*.wav
+
+# Generated camera artifacts
+*.NEF
+*.nef
+*.HIF
+*.hif
+*.JPG
+*.jpg
+*.JPEG
+*.jpeg
+*.MOV
+*.mov
+
+# Local analysis output
+__pycache__/
+*.py[cod]
+*.tmp
+*.log
+
+# Editor and operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
