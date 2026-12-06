@@ -35,6 +35,8 @@ NikoZ8S 是一个面向 Nikon Z8 的个人、离线、可复现固件研究项�
   并增加 YCX81 r31 路线。该路线固定打包 Fenestra
   全部相机端功能、四组 NFP、卡内 WAV 与 Gyro；QEMU 的设备模型、Wave5
   模型、虚拟卡和实验测试驱动仍留在电脑侧，不写进固件。
+- C 3.12 Gyro-only、C 3.11 经典最大组合和 C 3.11 Fenestra 组合的基线、
+  功能、哈希与适用场景见 [交付矩阵](docs/delivery-matrix.md)。
 - 真机刷写、写卡和硬件调试均需单独授权与单独验收。
 
 ## 证据边界
