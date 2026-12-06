@@ -14,9 +14,11 @@ ownership, or authorship of unrelated work.
 
 | Contributor or organization | Referenced work | What was used as a reference |
 |---|---|---|
-| [@XinmiaoZhao](https://github.com/XinmiaoZhao) | [NikonFirmwarePatch](https://github.com/XinmiaoZhao/NikonFirmwarePatch), reviewed at `1a60fc00ff082b6ccc346db0df626662308b3974` | RAW pre-capture compatibility target, patching workflow, package-integrity boundaries and recovery documentation |
-| [@RdWing](https://github.com/RdWing) | [z8-qemu](https://github.com/RdWing/z8-qemu), reviewed at `9881d71053dacadbb81d2b352533ccf6a52cd604` | Z8 emulation, audio TX descriptor behavior and offline validation environment |
-| [@WonderLantern](https://github.com/WonderLantern) | [z9-qemu](https://github.com/WonderLantern/z9-qemu) and [z7-qemu](https://github.com/WonderLantern/z7-qemu) | Upstream camera models, emulator infrastructure and protocol references |
+| [@XinmiaoZhao](https://github.com/XinmiaoZhao) | [NikonFirmwarePatch](https://github.com/XinmiaoZhao/NikonFirmwarePatch), reviewed at `8ef50cbc30fce8a0633eed94e04a4a051d036e07` | Four firmware feature groups, RAW pre-capture compatibility target, patching workflow, package-integrity boundaries and recovery documentation |
+| [@RdWing](https://github.com/RdWing) | [z8-qemu](https://github.com/RdWing/z8-qemu), reviewed at `d50b07dbaeebae45b2cff936e5bfcd85251ac1fd` | Z8 emulation, audio TX descriptor behavior and offline validation environment |
+| [@WonderLantern](https://github.com/WonderLantern) | [wonder-lantern-z30](https://github.com/WonderLantern/wonder-lantern-z30), reviewed at `2ebe1b0af967bdcca920a48dff08f64bc1bf77b4`; [z9-qemu](https://github.com/WonderLantern/z9-qemu) and [z7-qemu](https://github.com/WonderLantern/z7-qemu) | Gyro e-VR design reference, upstream camera models, emulator infrastructure and protocol references |
+| [@YCX81](https://github.com/YCX81) | [Fenestra for Z8](https://github.com/YCX81/fenestra-z8), reviewed at `a2bd99b4fb63e370a127e4b5fc690d20d4239420`; [z8-qemu branch](https://github.com/YCX81/z8-qemu), reviewed at `34f6977ecfac3ceb642caff4dc927b695c2854a5` | Camera-side Pure EL1 overlay, native S&Q, Live Photo, portrait/video layout fixes, offline builder and whole-guest verification |
+| [@South-Bridge](https://github.com/South-Bridge) | Z8 single-point AF subject detection and card-WAV shutter sound ports | Camera-side feature implementations used as separately licensed upstream patch components |
 | [@simeonpilgrim](https://github.com/simeonpilgrim) | [nikon-firmware-tools](https://github.com/simeonpilgrim/nikon-firmware-tools) | Public documentation of Nikon firmware-package formats |
 | [LibRaw LLC and Dave Coffin](https://github.com/LibRaw/LibRaw) | LibRaw Nikon decoder | Nikon RAW format references used by the wider emulator research chain |
 | [Capstone project](https://github.com/capstone-engine/capstone) | Capstone disassembler | Offline ARM64/AArch64 instruction inspection |
