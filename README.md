@@ -148,6 +148,8 @@ python .\tools\build_ycx81_profile.py --root 'D:\NIK' --check-only
 python .\tools\fenestra_device_preflight.py --root 'D:\NIK' --write
 python .\tools\analyze_fenestra_af_overlap.py --root 'D:\NIK' `
   --json .\reports\c0311-fenestra-af-conflicts.json
+python .\tools\stage_fenestra_device_test.py --root 'D:\NIK' `
+  --output 'D:\NIK\work\z8-fenestra-r31\device-staging-offline'
 ```
 
 校验器只读取用户提供的解码组件。它验证固件身份、空洞字节、入口分支、

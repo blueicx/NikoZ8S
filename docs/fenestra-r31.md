@@ -118,6 +118,21 @@ python D:\NIK\NikoZ8S\tools\fenestra_device_preflight.py `
 证据字段。预检和生成方案都不访问相机、不写卡、不刷机；
 `device_write_authorized` 与 `camera_verified` 保持为 `false`。
 
+需要人工复制到存储卡前，可以先在本地生成两个互斥阶段目录：
+
+```powershell
+python D:\NIK\NikoZ8S\tools\stage_fenestra_device_test.py `
+  --root D:\NIK `
+  --output D:\NIK\work\z8-fenestra-r31\device-staging-offline
+```
+
+脚本使用硬链接（跨卷时回退为复制）组织 `04.16.p0` 底座、`04.16.g1`
+组合包、原厂 C3.11/C3.12 恢复文件和 `SAFE.FLAG`，并在组合阶段生成
+`CUSTOM_SOUND/Z8TEST.WAV`。该音是 0.10 秒、48 kHz、双声道、16-bit PCM
+的中性测试音，只验证格式与播放链，不是猫叫。脚本不枚举或写入任何相机或
+可移动卡。脱敏结果见
+[`c0311-fenestra-device-stage.json`](../reports/c0311-fenestra-device-stage.json)。
+
 ## 未并入单点 AF
 
 现有 v36-lite 单点 AF 核和 arena 使用 `0x401a0000`、`0x401e4000` 等区域，
