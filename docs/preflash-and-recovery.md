@@ -71,8 +71,11 @@ operation reversible:
 - Never power off, remove the card, press controls, change lenses or disconnect
   power during the update.
 - Do not use USB or an attached accessory during the update.
-- Test in order: upstream `04.16.p0`, then g1, then a1. One failed gate stops
-  the sequence.
+- If the camera is not already on official C 3.11, first install and verify the
+  exact official C 3.11 package. A refusal or unstable boot stops the sequence
+  before any custom image is tried.
+- Test in order: official C 3.11, upstream `04.16.p0`, then g1, then a1. One
+  failed gate stops the sequence.
 
 ## `SAFE.FLAG` limits
 

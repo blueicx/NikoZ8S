@@ -74,6 +74,7 @@ class FenestraDevicePreflightTests(unittest.TestCase):
             },
         }
         plan = PREFLIGHT.render_plan(report)
+        self.assertIn("第零阶段：确认官方 C 3.11 基线", plan)
         self.assertIn("第一阶段：只验证 YCX81 r31 底座", plan)
         self.assertIn("第二阶段：验证 g1 `04.16.g1`", plan)
         self.assertIn("第三阶段：验证 a1 `04.16.a1`", plan)
