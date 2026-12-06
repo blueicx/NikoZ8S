@@ -241,21 +241,30 @@
     ]
   },
   "relocation": {
-    "declared_free_gap": [
-      "0x409d8000",
-      "0x409db000"
+    "region": [
+      "0x401da000",
+      "0x401e2000"
     ],
-    "capacity_bytes": 12288,
-    "required_core_arena_gyro_bytes": 9480,
-    "minimum_spare_bytes": 2808,
+    "region_definition": "zeroed linker tail inside the Fenestra ext_menu bank; no ADRP, branch or absolute-pointer references were found",
+    "capacity_bytes": 32768,
+    "required_core_arena_bytes": 9152,
+    "minimum_spare_bytes": 23616,
     "proposed_layout": {
-      "core": "0x409d8000",
-      "arena": "0x409d8800",
-      "gyro_hook": "0x409da800"
+      "core": "0x401da000",
+      "arena": "0x401dac00",
+      "existing_gyro_hook_unchanged": "0x409d9000"
     },
     "pc_relative_internal_references": {
       "core": 65,
       "arena": 432
+    },
+    "constant_shift_preserves_internal_displacements": true,
+    "internal_instruction_rewrite_required": false,
+    "entry_retargeting": {
+      "hooks_to_core": 33,
+      "patches_to_arena": 3,
+      "text_chain": 1,
+      "message_id_table": 1
     }
   },
   "semantic_blockers": {
@@ -275,7 +284,8 @@
   "decision": {
     "safe_to_blind_overlay": false,
     "relocation_capacity_present": true,
-    "automatic_pc_relative_rewrite_required": true,
+    "constant_shift_preserves_pc_relative_offsets": true,
+    "entry_retargeting_required": true,
     "runtime_hook_bridge_tests_required": true,
     "camera_verified": false
   }

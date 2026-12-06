@@ -127,10 +127,16 @@ python D:\NIK\NikoZ8S\tools\fenestra_device_preflight.py `
 6,866 字节，另有文本分派、system dispatch、两个 UI hook 和已知 Q3
 重定位点。
 
-Fenestra 声明的空区 `0x409d8000..0x409db000` 有 12,288 字节，core、arena
-与 328 字节 Gyro hook 合计 9,480 字节，空间上仍余 2,808 字节。问题不是
-容量，而是 core/arena 分别有 65/432 个内部 PC 相对引用需要重写，并且 AF
-与 Fenestra 的 hook continuation 必须建立真正的多路桥。
+`0x409d8000..0x409db000` 不是完整空区：其中已有 Fenestra 代码和运行时
+数据，不能整段占用。成品审计选出的候选是 `0x401da000..0x401e2000`，
+这是 Fenestra `ext_menu` bank 的 32 KiB 零填充尾部；没有 ADRP、分支或
+64 位绝对指针引用该区域。core 与 arena 合计 9,152 字节，空间足够。
+
+core/arena 之间没有交叉引用；它们各自整块平移到
+`0x401da000` / `0x401dac00` 时，内部 65/432 个 PC 相对引用的位移保持
+不变，代码字节可原样搬移。真正需要改的是指向旧 core/arena 的 33 个
+hook、3 个入口补丁、文本链目标和消息表地址，并且 AF 与 Fenestra 的
+hook continuation 必须建立真正的多路桥。
 
 结构化审计见
 [`c0311-fenestra-af-conflicts.json`](../reports/c0311-fenestra-af-conflicts.json)。

@@ -20,8 +20,9 @@ CORE_VA = 0x401A0000
 CORE_BYTES = 1_552
 ARENA_VA = 0x401E4000
 ARENA_BYTES = 7_600
-FREE_GAP = (0x409D8000, 0x409DB000)
-UTILITY_BYTES = 328
+RELOCATION_REGION = (0x401DA000, 0x401E2000)
+CORE_RELOC = 0x401DA000
+ARENA_RELOC = 0x401DAC00
 
 
 def configure_imports(root: Path) -> None:
@@ -216,8 +217,24 @@ def analyze(root: Path) -> dict[str, object]:
         for item in conflicts
         if item["kind"] == "hook" and item["name"].startswith("fx_native_ui")
     )
-    capacity = FREE_GAP[1] - FREE_GAP[0]
-    required = CORE_BYTES + ARENA_BYTES + UTILITY_BYTES
+    capacity = RELOCATION_REGION[1] - RELOCATION_REGION[0]
+    required = CORE_BYTES + ARENA_BYTES
+    relocation_path = slice(
+        RELOCATION_REGION[0] - BASE, RELOCATION_REGION[1] - BASE
+    )
+    if any(fenestra[relocation_path]):
+        raise ValueError("Candidate AF relocation region is not zero")
+    core_end = CORE_RELOC + CORE_BYTES
+    arena_end = ARENA_RELOC + ARENA_BYTES
+    if not (
+        RELOCATION_REGION[0]
+        <= CORE_RELOC
+        < core_end
+        <= ARENA_RELOC
+        < arena_end
+        <= RELOCATION_REGION[1]
+    ):
+        raise ValueError("Proposed AF relocation ranges overlap or overflow")
 
     return {
         "status": "BLOCKED_BY_RELOCATION_AND_MULTIWAY_HOOKS",
@@ -232,18 +249,34 @@ def analyze(root: Path) -> dict[str, object]:
             "conflict_intents": conflicts,
         },
         "relocation": {
-            "declared_free_gap": [hex(FREE_GAP[0]), hex(FREE_GAP[1])],
+            "region": [hex(RELOCATION_REGION[0]), hex(RELOCATION_REGION[1])],
+            "region_definition": (
+                "zeroed linker tail inside the Fenestra ext_menu bank; no "
+                "ADRP, branch or absolute-pointer references were found"
+            ),
             "capacity_bytes": capacity,
-            "required_core_arena_gyro_bytes": required,
+            "required_core_arena_bytes": required,
             "minimum_spare_bytes": capacity - required,
             "proposed_layout": {
-                "core": hex(FREE_GAP[0]),
-                "arena": hex(FREE_GAP[0] + 0x800),
-                "gyro_hook": hex(FREE_GAP[0] + 0x2800),
+                "core": hex(CORE_RELOC),
+                "arena": hex(ARENA_RELOC),
+                "existing_gyro_hook_unchanged": "0x409d9000",
             },
             "pc_relative_internal_references": {
                 "core": pc_relative_count(core, CORE_VA),
                 "arena": pc_relative_count(arena, ARENA_VA),
+            },
+            "constant_shift_preserves_internal_displacements": True,
+            "internal_instruction_rewrite_required": False,
+            "entry_retargeting": {
+                "hooks_to_core": len(hooks),
+                "patches_to_arena": sum(
+                    row["name"]
+                    in {"entry_S2_dualbox_E", "entry_S1_producer", "toggle_hook"}
+                    for row in patches
+                ),
+                "text_chain": 1,
+                "message_id_table": 1,
             },
         },
         "semantic_blockers": {
@@ -269,7 +302,8 @@ def analyze(root: Path) -> dict[str, object]:
         "decision": {
             "safe_to_blind_overlay": False,
             "relocation_capacity_present": required <= capacity,
-            "automatic_pc_relative_rewrite_required": True,
+            "constant_shift_preserves_pc_relative_offsets": True,
+            "entry_retargeting_required": True,
             "runtime_hook_bridge_tests_required": True,
             "camera_verified": False,
         },

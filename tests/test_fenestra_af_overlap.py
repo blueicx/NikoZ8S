@@ -38,11 +38,13 @@ class FenestraAfOverlapTests(unittest.TestCase):
             ],
         )
 
-    def test_declared_gap_can_hold_core_arena_and_utility(self) -> None:
-        capacity = ANALYZER.FREE_GAP[1] - ANALYZER.FREE_GAP[0]
-        required = ANALYZER.CORE_BYTES + ANALYZER.ARENA_BYTES + ANALYZER.UTILITY_BYTES
-        self.assertEqual(capacity, 0x3000)
-        self.assertEqual(required, 0x2508)
+    def test_zero_tail_can_hold_core_and_arena(self) -> None:
+        capacity = (
+            ANALYZER.RELOCATION_REGION[1] - ANALYZER.RELOCATION_REGION[0]
+        )
+        required = ANALYZER.CORE_BYTES + ANALYZER.ARENA_BYTES
+        self.assertEqual(capacity, 0x8000)
+        self.assertEqual(required, 0x23c0)
         self.assertGreater(capacity, required)
 
 

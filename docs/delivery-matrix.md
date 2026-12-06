@@ -40,9 +40,11 @@ Use the **Fenestra `04.16.g1` line** when the priority is the broader camera-sid
 feature set: Live Photo, FilmSim/HDF/grain, 3D LUT, C64, portrait fixes, native
 S&Q and USB diagnostics. Single-point AF remains excluded because its current
 core and text dispatcher have 8,001 blocking overlap bytes after identity
-exclusions. The declared free gap has enough capacity, but 65 core and 432
-arena PC-relative references plus the shared hooks still require relocation
-and multi-way bridge tests.
+exclusions. A zeroed 32 KiB linker tail at `0x401da000..0x401e2000` can hold
+the 9,152-byte core and arena pair, and constant-shift relocation preserves
+their 65/432 internal PC-relative displacements. The old-address hooks, entry
+patches and shared bridge contracts still require retargeting and multi-way
+tests.
 
 ## Evidence boundaries
 
