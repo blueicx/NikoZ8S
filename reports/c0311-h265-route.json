@@ -1,0 +1,594 @@
+{
+  "classification": "GYRO_TO_GEOMETRY_STATIC_PASS_PIPELINE_TOPOLOGY_CONSISTENT_RUNTIME_H265_LINK_UNPROVEN",
+  "same_frame_runtime_link_proven": false,
+  "recorded_pixel_effect_proven": false,
+  "firmware": {
+    "status": "STATIC_ANCHORS_PASS",
+    "eg_sha256": "f85e0138e2f5e660ece8560de62e0d12cb795e0e14983e50f20b61dce906c46c",
+    "stock_gyro_matrix_coupling": {
+      "status": "INSTRUCTION_LEVEL_COUPLING_PASS",
+      "diagnostic_labels": {
+        "m_GyroLimit": "result+0x50",
+        "m_GyroVal": "result+0x52",
+        "m_GyroRatio": "result+0x54"
+      },
+      "correction_intermediates": [
+        "transform+0xe0",
+        "transform+0xe8"
+      ],
+      "mode_selector": "input+0x110",
+      "path": [
+        "stock Gyro result fields",
+        "transform correction at +0xe0/+0xe8",
+        "mode-1 matrix/corner update",
+        "d1b920 calls d1661c",
+        "d1bb30 consumes transform +0x7a0..+0x7e0",
+        "nine-word geometry descriptor writer"
+      ],
+      "anchors": [
+        {
+          "address": "0x40e7727c",
+          "instruction": "ldrsh w10, [x20, #0x50]"
+        },
+        {
+          "address": "0x40e772b8",
+          "instruction": "ldrsh w10, [x20, #0x52]"
+        },
+        {
+          "address": "0x40e772b4",
+          "instruction": "str d5, [x22, #0xe0]"
+        },
+        {
+          "address": "0x40e772c8",
+          "instruction": "str d7, [x22, #0xe8]"
+        },
+        {
+          "address": "0x40e78b74",
+          "instruction": "ldrb w8, [x20, #0x110]"
+        },
+        {
+          "address": "0x40e78c10",
+          "instruction": "ldp d0, d1, [x22, #0x10]"
+        },
+        {
+          "address": "0x40e78c14",
+          "instruction": "ldp d2, d3, [x22, #0xe0]"
+        },
+        {
+          "address": "0x40e78c1c",
+          "instruction": "fadd d0, d0, d2"
+        },
+        {
+          "address": "0x40e78c24",
+          "instruction": "fadd d1, d1, d3"
+        },
+        {
+          "address": "0x40e78cf8",
+          "instruction": "bl #0x40e7a4c8"
+        },
+        {
+          "address": "0x40e78d08",
+          "instruction": "bl #0x40e7a470"
+        },
+        {
+          "address": "0x40e7ba5c",
+          "instruction": "bl #0x40e7661c"
+        },
+        {
+          "address": "0x40e7bb4c",
+          "instruction": "ldr x8, [x19, #0x7a0]"
+        }
+      ],
+      "limitation": "The instruction path proves stock gyro fields enter the transform calculation; it does not prove exposure alignment or which encoded frame receives the final pixels."
+    },
+    "wave5_source_alias_chain": {
+      "status": "STATIC_ALIAS_HANDOFF_PASS",
+      "anchors": [
+        {
+          "address": "0x40c38bb4",
+          "instruction": "stp x23, x22, [sp, #-0x30]!"
+        },
+        {
+          "address": "0x40c38be4",
+          "instruction": "add x9, x9, x21, lsl #6"
+        },
+        {
+          "address": "0x40c38bf4",
+          "instruction": "ldr x11, [x10, #8]"
+        },
+        {
+          "address": "0x40c38bfc",
+          "instruction": "str x11, [x12, #8]"
+        },
+        {
+          "address": "0x40c38c10",
+          "instruction": "mov x9, #0xf58"
+        },
+        {
+          "address": "0x40c3b8b4",
+          "instruction": "ldr x12, [sp, #0x860]"
+        },
+        {
+          "address": "0x40c3b8c4",
+          "instruction": "csel x9, x9, x12, eq"
+        },
+        {
+          "address": "0x40c3b8cc",
+          "instruction": "ldr x11, [x9, x11]"
+        },
+        {
+          "address": "0x40c3b8e8",
+          "instruction": "ldr x8, [x8, #8]"
+        },
+        {
+          "address": "0x40c3b904",
+          "instruction": "stp x11, x8, [x12]"
+        }
+      ],
+      "frame_record_to_registration": [
+        {
+          "address": "0x40d08984",
+          "instruction": "bl #0x40ca1ac0"
+        },
+        {
+          "address": "0x40d08998",
+          "instruction": "bl #0x4127a900"
+        },
+        {
+          "address": "0x40d089c0",
+          "instruction": "ldrh w9, [sp, #0x72]"
+        },
+        {
+          "address": "0x40d089c4",
+          "instruction": "ldp x10, x12, [sp, #0x78]"
+        },
+        {
+          "address": "0x40d089c8",
+          "instruction": "ldrh w11, [sp, #0x74]"
+        },
+        {
+          "address": "0x40d089d8",
+          "instruction": "ldrh w10, [sp, #0x68]"
+        },
+        {
+          "address": "0x40d089dc",
+          "instruction": "ldrh w9, [sp, #0x6a]"
+        },
+        {
+          "address": "0x40d089d4",
+          "instruction": "add x13, x10, x11"
+        },
+        {
+          "address": "0x40d089e0",
+          "instruction": "add x11, x12, x11"
+        },
+        {
+          "address": "0x40d089e4",
+          "instruction": "ldrh w8, [sp, #0x70]"
+        },
+        {
+          "address": "0x40d089e8",
+          "instruction": "stp x13, xzr, [sp, #0x40]"
+        },
+        {
+          "address": "0x40d089ec",
+          "instruction": "strh w10, [sp, #0x48]"
+        },
+        {
+          "address": "0x40d089f0",
+          "instruction": "cmp w10, w9"
+        },
+        {
+          "address": "0x40d089f4",
+          "instruction": "stp x11, xzr, [sp, #0x50]"
+        },
+        {
+          "address": "0x40d089f8",
+          "instruction": "strh w8, [sp, #0x38]"
+        },
+        {
+          "address": "0x40d089fc",
+          "instruction": "strh w9, [sp, #0x58]"
+        },
+        {
+          "address": "0x40d08a00",
+          "instruction": "b.ne #0x40d08ad8"
+        },
+        {
+          "address": "0x40d08a04",
+          "instruction": "cmp w8, w10"
+        },
+        {
+          "address": "0x40d08a08",
+          "instruction": "b.hi #0x40d08ad8"
+        },
+        {
+          "address": "0x40d08a0c",
+          "instruction": "cmp w8, w9"
+        },
+        {
+          "address": "0x40d08a10",
+          "instruction": "b.hi #0x40d08ad8"
+        },
+        {
+          "address": "0x40d08a14",
+          "instruction": "add x0, sp, #0x38"
+        },
+        {
+          "address": "0x40d08a18",
+          "instruction": "bl #0x402f6c00"
+        },
+        {
+          "address": "0x402f6c00",
+          "instruction": "b #0x402f5a48"
+        },
+        {
+          "address": "0x402f5a7c",
+          "instruction": "ldr w9, [x8, #0x4b0]"
+        },
+        {
+          "address": "0x402f5a80",
+          "instruction": "ldr w10, [x8, #0x4b4]"
+        },
+        {
+          "address": "0x402f5ab0",
+          "instruction": "mov w2, #0x28"
+        },
+        {
+          "address": "0x402f5ab8",
+          "instruction": "smaddl x0, w9, w2, x8"
+        },
+        {
+          "address": "0x402f5abc",
+          "instruction": "bl #0x4127a900"
+        },
+        {
+          "address": "0x402f66e4",
+          "instruction": "ldr w9, [x24, #0x4b0]"
+        },
+        {
+          "address": "0x402f66e8",
+          "instruction": "ldr w8, [x24, #0x4b4]"
+        },
+        {
+          "address": "0x402f6734",
+          "instruction": "str w8, [x24, #0x4b4]"
+        },
+        {
+          "address": "0x402f6738",
+          "instruction": "ldp x8, x29, [x9]"
+        },
+        {
+          "address": "0x402f673c",
+          "instruction": "ldp x10, x19, [x9, #0x10]"
+        },
+        {
+          "address": "0x402f6750",
+          "instruction": "stp x8, x29, [x25]"
+        },
+        {
+          "address": "0x402f6754",
+          "instruction": "stp x10, x19, [x25, #0x10]"
+        },
+        {
+          "address": "0x402f675c",
+          "instruction": "str x29, [x26, x23]"
+        },
+        {
+          "address": "0x402f6760",
+          "instruction": "str x19, [x27, x23]"
+        },
+        {
+          "address": "0x402f6850",
+          "instruction": "cmp w20, #1"
+        },
+        {
+          "address": "0x402f6854",
+          "instruction": "cset w1, ne"
+        },
+        {
+          "address": "0x402f6858",
+          "instruction": "ldrb w0, [x8]"
+        },
+        {
+          "address": "0x402f685c",
+          "instruction": "add x2, sp, #0x10"
+        },
+        {
+          "address": "0x402f6860",
+          "instruction": "bl #0x40c33e34"
+        },
+        {
+          "address": "0x40c33e44",
+          "instruction": "mov w20, w1"
+        },
+        {
+          "address": "0x40c33e4c",
+          "instruction": "cmp w20, #1"
+        },
+        {
+          "address": "0x40c33edc",
+          "instruction": "mov w1, w20"
+        },
+        {
+          "address": "0x40c33ee0",
+          "instruction": "mov x2, x19"
+        },
+        {
+          "address": "0x40c33ee4",
+          "instruction": "bl #0x40c38bb4"
+        }
+      ],
+      "frame_record_layout": {
+        "source_queue_record": {
+          "size": 48,
+          "stack_base": "sp+0x60"
+        },
+        "ring_record": {
+          "size": 40,
+          "stack_base": "sp+0x38",
+          "fields": {
+            "+0x00": "u16 source+0x10",
+            "+0x02": "u16 source+0x12",
+            "+0x08": "u64[source+0x18] + u16 source+0x14",
+            "+0x10": "u16 source+0x08",
+            "+0x18": "u64[source+0x20] + u16 source+0x14",
+            "+0x20": "u16 source+0x0a"
+          }
+        },
+        "validation": [
+          "u16 source+0x08 == u16 source+0x0a",
+          "u16 source+0x10 <= u16 source+0x08",
+          "u16 source+0x10 <= u16 source+0x0a"
+        ],
+        "wave5_registration_inputs": [
+          "ring record +0x08",
+          "ring record +0x18"
+        ],
+        "limitation": "The layout does not expose a proven exposure sequence. The source+0x14 offset is shared by both derived base addresses."
+      },
+      "alias_table_selection": {
+        "anchors": [
+          {
+            "address": "0x40c3a670",
+            "instruction": "mov x0, #0xf58"
+          },
+          {
+            "address": "0x40c3a6a4",
+            "instruction": "str x0, [sp, #0x868]"
+          },
+          {
+            "address": "0x40c3a71c",
+            "instruction": "mov x5, #0xfd8"
+          },
+          {
+            "address": "0x40c3a748",
+            "instruction": "str x5, [sp, #0x860]"
+          },
+          {
+            "address": "0x40c3b8b4",
+            "instruction": "ldr x12, [sp, #0x860]"
+          },
+          {
+            "address": "0x40c3b8bc",
+            "instruction": "ldr x9, [sp, #0x868]"
+          },
+          {
+            "address": "0x40c3b8c0",
+            "instruction": "lsl x11, x11, #4"
+          },
+          {
+            "address": "0x40c3b8c4",
+            "instruction": "csel x9, x9, x12, eq"
+          },
+          {
+            "address": "0x40c3b8c8",
+            "instruction": "add x9, x9, x21, lsl #6"
+          },
+          {
+            "address": "0x40c3b8cc",
+            "instruction": "ldr x11, [x9, x11]"
+          },
+          {
+            "address": "0x40c3b8e8",
+            "instruction": "ldr x8, [x8, #8]"
+          },
+          {
+            "address": "0x40c3b904",
+            "instruction": "stp x11, x8, [x12]"
+          }
+        ],
+        "table_bases": {
+          "zero": "0xa02d30f58",
+          "one": "0xa02d30fd8"
+        },
+        "per_channel_stride": 64
+      },
+      "path": [
+        "0x40d088e8 consumes a 0x30-byte frame record and builds a 0x28-byte queue entry",
+        "0x402f5a48 appends that entry to the 0x29-slot ring at 0xa02e98fa8",
+        "0x402f6608 drains up to four records and retains their +8/+0x18 base words",
+        "0x40c33e34 selects alias-table side 0 or 1 and calls 0x40c38bb4",
+        "upstream alias-table producer at 0x40c38bb4",
+        "Wave5 builder exposes table bases +0xf58 and +0xfd8 at 0x40c3a670/0x40c3a748",
+        "request builder selects one of the two 0x40-byte tables",
+        "two 64-bit alias pairs copied into request record",
+        "request submitted through 0x40c351a8",
+        "register writer loads low bus words into 0x148/0x14c/0x150"
+      ],
+      "limitation": "The queue-to-table-to-register spelling is static and the +0xf58/+0xfd8 table bases match on both sides. The record's producer queue, frame epoch, export aliases and physical backing still require runtime observation."
+    },
+    "geometry_writer_calls": [
+      "0x40e81818"
+    ],
+    "geometry_register_stores": [
+      {
+        "address": "0x40e81814",
+        "instruction": "mov x3, x23"
+      },
+      {
+        "address": "0x40e81818",
+        "instruction": "bl #0x40c95588"
+      },
+      {
+        "address": "0x40c95588",
+        "instruction": "stp x21, x20, [sp, #-0x20]!"
+      },
+      {
+        "address": "0x40c0b4f8",
+        "instruction": "ldr w8, [x3]"
+      },
+      {
+        "address": "0x40c0b504",
+        "instruction": "str w8, [x9, #0x1c0]"
+      },
+      {
+        "address": "0x40c0b508",
+        "instruction": "ldr w8, [x3, #0x4]"
+      },
+      {
+        "address": "0x40c0b50c",
+        "instruction": "str w8, [x9, #0x1c4]"
+      },
+      {
+        "address": "0x40c0b510",
+        "instruction": "ldr w8, [x3, #0x8]"
+      },
+      {
+        "address": "0x40c0b514",
+        "instruction": "str w8, [x9, #0x1c8]"
+      },
+      {
+        "address": "0x40c0b518",
+        "instruction": "ldr w8, [x3, #0xc]"
+      },
+      {
+        "address": "0x40c0b51c",
+        "instruction": "str w8, [x9, #0x1cc]"
+      },
+      {
+        "address": "0x40c0b520",
+        "instruction": "ldr w8, [x3, #0x10]"
+      },
+      {
+        "address": "0x40c0b524",
+        "instruction": "str w8, [x9, #0x1d0]"
+      },
+      {
+        "address": "0x40c0b528",
+        "instruction": "ldr w8, [x3, #0x14]"
+      },
+      {
+        "address": "0x40c0b52c",
+        "instruction": "str w8, [x9, #0x1d4]"
+      },
+      {
+        "address": "0x40c0b530",
+        "instruction": "ldr w8, [x3, #0x18]"
+      },
+      {
+        "address": "0x40c0b534",
+        "instruction": "str w8, [x9, #0x1d8]"
+      },
+      {
+        "address": "0x40c0b538",
+        "instruction": "ldr w8, [x3, #0x1c]"
+      },
+      {
+        "address": "0x40c0b53c",
+        "instruction": "str w8, [x9, #0x1dc]"
+      },
+      {
+        "address": "0x40c0b540",
+        "instruction": "ldr w8, [x3, #0x20]"
+      },
+      {
+        "address": "0x40c0b544",
+        "instruction": "str w8, [x9, #0x1e0]"
+      }
+    ],
+    "geometry_resources": [
+      {
+        "resource": "0x1cc",
+        "mmio_base": "0x15180000"
+      },
+      {
+        "resource": "0x1cd",
+        "mmio_base": "0x15182000"
+      },
+      {
+        "resource": "0x1ce",
+        "mmio_base": "0x151c0000"
+      }
+    ],
+    "wave5_request_anchors": [
+      {
+        "address": "0x40c3b904",
+        "instruction": "stp x11, x8, [x12]"
+      },
+      {
+        "address": "0x40c3ba38",
+        "instruction": "bl #0x40c351a8"
+      },
+      {
+        "address": "0x40c59890",
+        "instruction": "str x28, [sp, #-0x60]!"
+      },
+      {
+        "address": "0x40c59ab0",
+        "instruction": "ldr w2, [x24]"
+      },
+      {
+        "address": "0x40c59ab4",
+        "instruction": "mov w1, #0x148"
+      },
+      {
+        "address": "0x40c59ad0",
+        "instruction": "ldr w2, [x24, #0x10]"
+      },
+      {
+        "address": "0x40c59ae0",
+        "instruction": "ldr w2, [x24, #8]"
+      },
+      {
+        "address": "0x40c59aec",
+        "instruction": "mov w1, #0x14c"
+      },
+      {
+        "address": "0x40c59afc",
+        "instruction": "mov w1, #0x150"
+      }
+    ]
+  },
+  "qemu_cross_model": {
+    "status": "TOPOLOGY_CONSISTENT",
+    "repository_head": "d50b07dbaeebae45b2cff936e5bfcd85251ac1fd",
+    "modeled_sequence": [
+      "engine1518 source/geometry gate",
+      "engine1542 frame output",
+      "video-main per-frame surface epoch",
+      "Wave5 resolves and acquires that surface"
+    ],
+    "anchors": [
+      "static const hwaddr bases[] = { 0x15180000, 0x15182000, 0x151c0000 };",
+      "RAW_GATE(11,!s->engine1518[source].config[0x30/4]);",
+      "video_main_prepare(s,pixel_source,sensor_secondary ? s->video_secondary_sensor_epoch : s->video_raw_decoded_epoch,",
+      "video_main_commit(s,&main_plan)",
+      "video_main_resolve(w->board,w->regs[WL_W5_REG(0x148)],\n        w->regs[WL_W5_REG(0x14c)]",
+      "video_main_acquire(w->board,main_token)",
+      "static const uint32_t main_output_table_bases[] = {0x15649000,0x15649800};"
+    ],
+    "limitation": "The QEMU model retains configuration and functional source pixels; it does not emulate Nikon's physical transform arithmetic."
+  },
+  "local_repository_heads": {
+    "wonder-lantern-z30": "2ebe1b0af967bdcca920a48dff08f64bc1bf77b4",
+    "nikon-firmware-patch": "8ef50cbc30fce8a0633eed94e04a4a051d036e07",
+    "z8-qemu": "d50b07dbaeebae45b2cff936e5bfcd85251ac1fd"
+  },
+  "remaining_proof": [
+    "capture the geometry channel/group and frame epoch at 0x40e81818",
+    "capture the Wave5 source triple and acquired main-output token in the same recording frame",
+    "prove both refer to one produced surface without a stale buffer reuse",
+    "inspect decoded H.265 frames from stock and patched firmware"
+  ]
+}
