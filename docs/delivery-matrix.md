@@ -39,7 +39,10 @@ four NFP feature groups, card WAV and Gyro.
 Use the **Fenestra `04.16.g1` line** when the priority is the broader camera-side
 feature set: Live Photo, FilmSim/HDF/grain, 3D LUT, C64, portrait fixes, native
 S&Q and USB diagnostics. Single-point AF remains excluded because its current
-core and text dispatcher overlap Fenestra by more than 7,800 bytes.
+core and text dispatcher have 8,001 blocking overlap bytes after identity
+exclusions. The declared free gap has enough capacity, but 65 core and 432
+arena PC-relative references plus the shared hooks still require relocation
+and multi-way bridge tests.
 
 ## Evidence boundaries
 

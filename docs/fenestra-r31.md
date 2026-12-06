@@ -121,11 +121,29 @@ python D:\NIK\NikoZ8S\tools\fenestra_device_preflight.py `
 ## 未并入单点 AF
 
 现有 v36-lite 单点 AF 核和 arena 使用 `0x401a0000`、`0x401e4000` 等区域，
-其分派与文本跨度同 Fenestra 的大量菜单、Live Photo 和 S&Q 代码重叠。静态
-比较发现约 7,832 个冲突字节，集中在 `0x40000`、`0x84000` 代码洞穴和
-`0x4032e130` 文本分派点。直接把 AF 层覆盖上去会破坏 Fenestra 功能，因此
-本组合明确不包含单点 AF。要同时拥有两者，需要先重新链接 AF 核到未占用区域，
-并为文本分派建立真正的多路链。
+其分派与文本跨度同 Fenestra 的大量菜单、Live Photo 和 S&Q 代码重叠。当前
+逐字节审计发现 8,013 个重叠改变字节；其中 12 个是 AF 原本会跳过的身份和
+语言字符串，实际阻塞为 8,001 字节。阻塞主体是 core 1,117 字节、arena
+6,866 字节，另有文本分派、system dispatch、两个 UI hook 和已知 Q3
+重定位点。
+
+Fenestra 声明的空区 `0x409d8000..0x409db000` 有 12,288 字节，core、arena
+与 328 字节 Gyro hook 合计 9,480 字节，空间上仍余 2,808 字节。问题不是
+容量，而是 core/arena 分别有 65/432 个内部 PC 相对引用需要重写，并且 AF
+与 Fenestra 的 hook continuation 必须建立真正的多路桥。
+
+结构化审计见
+[`c0311-fenestra-af-conflicts.json`](../reports/c0311-fenestra-af-conflicts.json)。
+可直接重新生成：
+
+```powershell
+python D:\NIK\NikoZ8S\tools\analyze_fenestra_af_overlap.py `
+  --root D:\NIK `
+  --json D:\NIK\work\z8-fenestra-r31\af-fenestra-conflicts.json
+```
+
+本组合因此继续明确不包含单点 AF。在完成重定位、多路文本与系统分派、
+UI continuation 和运行级测试前，不允许把 AF 层直接覆盖到 Fenestra 包上。
 
 ## 验证
 

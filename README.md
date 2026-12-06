@@ -119,7 +119,8 @@ NikoZ8S 是一个面向 Nikon Z8 的个人、离线、可复现固件研究项�
   验证报告和上游提交均已核对；两阶段测试、`SAFE.FLAG` 安全旁路、停止条件
   与原厂恢复方案已生成。没有访问、刷写或写入实体相机
 - Fenestra 单点 AF：未并入；当前 v36-lite 配方与 Fenestra 的代码洞穴及
-  文本分派窗口冲突
+  文本分派窗口有 8,001 个实际阻塞字节；空区容量足够，但 core/arena
+  共 497 个内部 PC 相对引用和共享 hook continuation 仍需重写
 - Gyro 共同限制：同帧 H.265 传递与真机效果尚未验收
 - 本地 `4.52V4` 工具保留经典 04.52 路线的 Gyro 第 ⑦ 项；包含四组上游功能、卡内 WAV 和
   单点 AF 的最大组合已通过确定性离线校验
@@ -145,6 +146,8 @@ python .\tools\audit_combined_loader.py `
   --json .\reports\c0312-combined-loader.json
 python .\tools\build_ycx81_profile.py --root 'D:\NIK' --check-only
 python .\tools\fenestra_device_preflight.py --root 'D:\NIK' --write
+python .\tools\analyze_fenestra_af_overlap.py --root 'D:\NIK' `
+  --json .\reports\c0311-fenestra-af-conflicts.json
 ```
 
 校验器只读取用户提供的解码组件。它验证固件身份、空洞字节、入口分支、

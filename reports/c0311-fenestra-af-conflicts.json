@@ -1,0 +1,282 @@
+{
+  "status": "BLOCKED_BY_RELOCATION_AND_MULTIWAY_HOOKS",
+  "stock_eg_sha256": "f85e0138e2f5e660ece8560de62e0d12cb795e0e14983e50f20b61dce906c46c",
+  "fenestra_overlay": {
+    "profile_id": "z8-c311-v71r7-nofenestra",
+    "feature_id": "live-filmsim-nofenestra",
+    "version": "v71.7-r31",
+    "includes_relocated_nfp_v051": true,
+    "fenestra_free": true,
+    "build_id": "0xb99c5ff2",
+    "overlay_file": "nofenestra_overlay.zlib",
+    "overlay_sha256": "c70cc1020902093e742aa4eaf40a891b6a3b715e720cc88acdc74ae245b7ee1b",
+    "span_count": 3359,
+    "total_patch_bytes": 3077612,
+    "fenestra_files": {}
+  },
+  "fenestra_changed_bytes": 2273037,
+  "intent_count": 97,
+  "overlap": {
+    "unique_changed_bytes": 8013,
+    "identity_bytes_already_skipped_by_af": 12,
+    "blocking_bytes": 8001,
+    "conflict_intents": [
+      {
+        "kind": "span",
+        "name": "UI message3137 extended title lookup; existing message path replays original instruction",
+        "start": "0x4032e130",
+        "end": "0x4032e134",
+        "va": "0x4032e130",
+        "file_offset_start": "0x1ce130",
+        "overlap_bytes": 4,
+        "overlap_range_count": 1,
+        "overlap_ranges": [
+          {
+            "start": "0x4032e130",
+            "end_exclusive": "0x4032e134",
+            "bytes": 4
+          }
+        ]
+      },
+      {
+        "kind": "span",
+        "name": "Equivalent AF cache dispatcher compaction and new AF/UI support in reclaimed suffix",
+        "start": "0x40f3911c",
+        "end": "0x40f433ec",
+        "va": "0x40f3911c",
+        "file_offset_start": "0xdd911c",
+        "overlap_bytes": 4,
+        "overlap_range_count": 1,
+        "overlap_ranges": [
+          {
+            "start": "0x40f3e78c",
+            "end_exclusive": "0x40f3e790",
+            "bytes": 4
+          }
+        ]
+      },
+      {
+        "kind": "span",
+        "name": "Application public version string returned through normal property getter",
+        "start": "0x410129fc",
+        "end": "0x41012a08",
+        "va": "0x410129fc",
+        "file_offset_start": "0xeb29fc",
+        "overlap_bytes": 2,
+        "overlap_range_count": 2,
+        "overlap_ranges": [
+          {
+            "start": "0x410129fd",
+            "end_exclusive": "0x410129fe",
+            "bytes": 1
+          },
+          {
+            "start": "0x41012a04",
+            "end_exclusive": "0x41012a05",
+            "bytes": 1
+          }
+        ]
+      },
+      {
+        "kind": "span",
+        "name": "Application runtime identity text",
+        "start": "0x4164aa90",
+        "end": "0x4164aa98",
+        "va": "0x4164aa90",
+        "file_offset_start": "0x14eaa90",
+        "overlap_bytes": 3,
+        "overlap_range_count": 3,
+        "overlap_ranges": [
+          {
+            "start": "0x4164aa91",
+            "end_exclusive": "0x4164aa92",
+            "bytes": 1
+          },
+          {
+            "start": "0x4164aa94",
+            "end_exclusive": "0x4164aa95",
+            "bytes": 1
+          },
+          {
+            "start": "0x4164aa96",
+            "end_exclusive": "0x4164aa97",
+            "bytes": 1
+          }
+        ]
+      },
+      {
+        "kind": "span",
+        "name": "Language35 offset directory shares byte-identical canonical array; blob unchanged",
+        "start": "0x4327c6b8",
+        "end": "0x4327c6c0",
+        "va": "0x4327c6b8",
+        "file_offset_start": "0x311c6b8",
+        "overlap_bytes": 4,
+        "overlap_range_count": 1,
+        "overlap_ranges": [
+          {
+            "start": "0x4327c6b8",
+            "end_exclusive": "0x4327c6bc",
+            "bytes": 4
+          }
+        ]
+      },
+      {
+        "kind": "span",
+        "name": "EG application trailing identity text",
+        "start": "0x44f64954",
+        "end": "0x44f6495c",
+        "va": "0x44f64954",
+        "file_offset_start": "0x4e04954",
+        "overlap_bytes": 3,
+        "overlap_range_count": 3,
+        "overlap_ranges": [
+          {
+            "start": "0x44f64955",
+            "end_exclusive": "0x44f64956",
+            "bytes": 1
+          },
+          {
+            "start": "0x44f64958",
+            "end_exclusive": "0x44f64959",
+            "bytes": 1
+          },
+          {
+            "start": "0x44f6495a",
+            "end_exclusive": "0x44f6495b",
+            "bytes": 1
+          }
+        ]
+      },
+      {
+        "kind": "hook",
+        "name": "fx_z8_menu_text",
+        "start": "0x4032e130",
+        "end": "0x4032e134",
+        "va": "0x4032e130",
+        "file_offset_start": "0x1ce130",
+        "overlap_bytes": 4,
+        "overlap_range_count": 1,
+        "overlap_ranges": [
+          {
+            "start": "0x4032e130",
+            "end_exclusive": "0x4032e134",
+            "bytes": 4
+          }
+        ]
+      },
+      {
+        "kind": "hook",
+        "name": "fx_z8_system_dispatch",
+        "start": "0x40d60ec8",
+        "end": "0x40d60ecc",
+        "va": "0x40d60ec8",
+        "file_offset_start": "0xc00ec8",
+        "overlap_bytes": 4,
+        "overlap_range_count": 1,
+        "overlap_ranges": [
+          {
+            "start": "0x40d60ec8",
+            "end_exclusive": "0x40d60ecc",
+            "bytes": 4
+          }
+        ]
+      },
+      {
+        "kind": "hook",
+        "name": "fx_native_ui_wait_native",
+        "start": "0x40618b84",
+        "end": "0x40618b88",
+        "va": "0x40618b84",
+        "file_offset_start": "0x4b8b84",
+        "overlap_bytes": 3,
+        "overlap_range_count": 1,
+        "overlap_ranges": [
+          {
+            "start": "0x40618b84",
+            "end_exclusive": "0x40618b87",
+            "bytes": 3
+          }
+        ]
+      },
+      {
+        "kind": "hook",
+        "name": "fx_native_ui_poll_native",
+        "start": "0x40618be0",
+        "end": "0x40618be4",
+        "va": "0x40618be0",
+        "file_offset_start": "0x4b8be0",
+        "overlap_bytes": 3,
+        "overlap_range_count": 1,
+        "overlap_ranges": [
+          {
+            "start": "0x40618be0",
+            "end_exclusive": "0x40618be3",
+            "bytes": 3
+          }
+        ]
+      },
+      {
+        "kind": "core",
+        "name": "v36-lite core",
+        "start": "0x401a0000",
+        "end": "0x401a0610",
+        "va": "0x401a0000",
+        "file_offset_start": "0x40000",
+        "overlap_bytes": 1117,
+        "overlap_range_count": 198,
+        "overlap_ranges": []
+      },
+      {
+        "kind": "arena",
+        "name": "v36-lite arena",
+        "start": "0x401e4000",
+        "end": "0x401e5db0",
+        "va": "0x401e4000",
+        "file_offset_start": "0x84000",
+        "overlap_bytes": 6866,
+        "overlap_range_count": 642,
+        "overlap_ranges": []
+      }
+    ]
+  },
+  "relocation": {
+    "declared_free_gap": [
+      "0x409d8000",
+      "0x409db000"
+    ],
+    "capacity_bytes": 12288,
+    "required_core_arena_gyro_bytes": 9480,
+    "minimum_spare_bytes": 2808,
+    "proposed_layout": {
+      "core": "0x409d8000",
+      "arena": "0x409d8800",
+      "gyro_hook": "0x409da800"
+    },
+    "pc_relative_internal_references": {
+      "core": 65,
+      "arena": 432
+    }
+  },
+  "semantic_blockers": {
+    "non_ui_hooks": [
+      "fx_z8_menu_text",
+      "fx_z8_system_dispatch"
+    ],
+    "ui_hooks": [
+      "0x40618b84",
+      "0x40618be0"
+    ],
+    "text_dispatch": "Card-WAV custom labels and AF message IDs must be routed before falling through to Fenestra 0x401ec470.",
+    "system_dispatch": "AF wrapper and Fenestra dispatcher both replace 0x40d60ec8; their continuation contracts must be reconciled.",
+    "ui_wait_poll": "Fenestra modifies 0x40618b84/0x40618be0; AF wrappers must call the Fenestra continuation rather than the stock continuation.",
+    "cache_q3": "The known NFP Q3 hook at 0x40f3e78c must remain while AF uses the relocated 0x40ddd814 store site."
+  },
+  "decision": {
+    "safe_to_blind_overlay": false,
+    "relocation_capacity_present": true,
+    "automatic_pc_relative_rewrite_required": true,
+    "runtime_hook_bridge_tests_required": true,
+    "camera_verified": false
+  }
+}
