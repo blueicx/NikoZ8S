@@ -64,3 +64,20 @@ The replacement review bank uses only BigSoundBank #0098 so every audible
 sample comes from one real cat. Review files remain outside the firmware
 image. A family must pass explicit human listening review before generated
 PCM is allowed into the custom PCM bank.
+
+## Listening-review bundle
+
+The three complete five-tier families and the 1.91 s natural reference are
+collected in a local, non-firmware review bundle:
+
+- ZIP:
+  `D:\NIK\work\z8-c0312-raw-pre\evidence\NikoZ8S-real-cat-review-20261206.zip`
+- ZIP SHA-256:
+  `ac0d86dc09513c38cb461a7de16fcc555228c704e3aa8c8bbb8273b66f602de5`
+- Playback page:
+  `D:\NIK\work\z8-c0312-raw-pre\evidence\real-cat-review-bundle-20261206\index.html`
+
+The bundle contains source audio, five duration classes per candidate,
+waveform/spectrogram images, validation data and SHA-256 checksums. It contains
+no firmware or camera media. The three families remain
+`awaiting_user_listening_decision`.
