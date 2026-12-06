@@ -1,0 +1,106 @@
+{
+  "status": "STATIC_AND_PACKAGE_CHECKS_PASS",
+  "classification": "C312_GYRO_AFFINE_HANDOFF_PATCHED_SAME_FRAME_ENCODER_ROUTE_UNPROVEN",
+  "stock_package_sha256": "d662dd9dd5da937cb418162c238065e918dcefafd47b47537c3f934d39e83037",
+  "candidate_package_sha256": "3d10b09eb7c6fd7b86dc3d7d376febdad5b40c0b6f6ebedfa2630f8f3e415d64",
+  "stock_eg_sha256": "0a0a0afda5d11049bbbbab698c8db88223fda6ecf2d1231c68aa8f8f93b0a09a",
+  "candidate_eg_sha256": "bd124fc4429acae9556f1324330082bf961a53ff979459cd4241fccabdda8f32",
+  "package_modules_unchanged": [
+    0,
+    1,
+    3,
+    4
+  ],
+  "stock_identity_preserved": true,
+  "gain": 1.125,
+  "hook_sha256": "730f0f693f8e6dcdfa5a227660baaf56a11f529839039c8d576c156aa862768b",
+  "hook_matches_expected": true,
+  "changed_eg_byte_count": 287,
+  "changed_ranges_only": true,
+  "call_site": "0x40e81818",
+  "stock_handoff": "0x40c95588",
+  "hook_target": "0x409b0000",
+  "loader_end": "0x409b1000",
+  "gyro_layout": {
+    "status": "PASS",
+    "verified_instruction_count": 47,
+    "field_count": 6,
+    "fields": [
+      {
+        "frame_offset": "0x11c8",
+        "source_field_id": 10,
+        "source_record_offset": "0x1a",
+        "width": "signed 16-bit"
+      },
+      {
+        "frame_offset": "0x11ca",
+        "source_field_id": 20,
+        "source_record_offset": "0x32",
+        "width": "signed 16-bit"
+      },
+      {
+        "frame_offset": "0x11cc",
+        "source_field_id": 30,
+        "source_record_offset": "0x4a",
+        "width": "signed 16-bit"
+      },
+      {
+        "frame_offset": "0x11ce",
+        "source_field_id": 5,
+        "source_record_offset": "0xc",
+        "width": "signed 16-bit"
+      },
+      {
+        "frame_offset": "0x11d0",
+        "source_field_id": 15,
+        "source_record_offset": "0x24",
+        "width": "signed 16-bit"
+      },
+      {
+        "frame_offset": "0x11d2",
+        "source_field_id": 25,
+        "source_record_offset": "0x3c",
+        "width": "signed 16-bit"
+      }
+    ]
+  },
+  "emulation": {
+    "status": "PASS",
+    "input_matrix": [
+      1.0,
+      0.0,
+      8.0,
+      0.0,
+      1.0,
+      -4.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "output_matrix": [
+      1.0,
+      0.0,
+      9.0,
+      0.0,
+      1.0,
+      -4.5,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "identity_matrix_unchanged": true,
+    "invalid_descriptors_unchanged": true,
+    "guard_boundary_accepted": true,
+    "tail_call_delegates_to_stock_writer": true,
+    "descriptor_guard": {
+      "finite_only": true,
+      "maximum_absolute_input": 64.0
+    },
+    "fresh_descriptor_results_are_repeatable": true,
+    "general_affine_scaling": true,
+    "arguments_preserved": true
+  },
+  "same_frame_h265_link_proven": false,
+  "camera_verified": false,
+  "full_qemu": false
+}

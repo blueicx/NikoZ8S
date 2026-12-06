@@ -1,0 +1,85 @@
+{
+  "status": "STATIC_AND_PACKAGE_CHECKS_PASS",
+  "classification": "C311_FENESTRA_R31_CARDWAV_GYRO_AF_UNMERGED_SAME_FRAME_ENCODER_ROUTE_UNPROVEN",
+  "stock_package_sha256": "d67413c2ede6b9ce8887175f20700bd9fbad2a973a4820968c45503d15d80d96",
+  "candidate_package_sha256": "761c97a82f5ae8b0f008a584b95802cfbd58e3766961cf9ccf57dcf6d5777d71",
+  "candidate_package_bytes": 99099821,
+  "candidate_eg_sha256": "78509beeb7c0bc27b45a131b2cc32209852b8f49abb49233e655e183fca98314",
+  "candidate_eg_bytes": 81856415,
+  "identity": "04.16.g1",
+  "fenestra_contract": {
+    "status": "PASS",
+    "profile_id": "z8-c311-v71r7-nofenestra",
+    "variant": "live-filmsim-nofenestra",
+    "fenestra_free": true,
+    "fenestra_signatures": 0,
+    "nf_ptp_ro_hooks": 3,
+    "loader_end": "0x40c00000",
+    "pool6_slot_size": "0x1c2000",
+    "relocated_clow_ptr": "0x40af1040",
+    "playback_fit_target": "0x4019ffc0",
+    "build_id": "0x2122f84d",
+    "xm6_elf0_phnum": 16,
+    "fenestra_files": 0
+  },
+  "card_wav": {
+    "patch_count": 28,
+    "patch_replacements_match": true,
+    "text_chain": {
+      "status": "PASS",
+      "custom_target": "mark2_picker_label",
+      "noncustom_target": "0x401ec470",
+      "arguments_preserved": true
+    }
+  },
+  "gyro": {
+    "call_site": "0x40e81818",
+    "cave": "0x409d9000",
+    "hook_sha256": "730f0f693f8e6dcdfa5a227660baaf56a11f529839039c8d576c156aa862768b",
+    "loader_end": "0x40c00000",
+    "emulation": {
+      "status": "PASS",
+      "input_matrix": [
+        1.0,
+        0.0,
+        8.0,
+        0.0,
+        1.0,
+        -4.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "output_matrix": [
+        1.0,
+        0.0,
+        9.0,
+        0.0,
+        1.0,
+        -4.5,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "identity_matrix_unchanged": true,
+      "invalid_descriptors_unchanged": true,
+      "guard_boundary_accepted": true,
+      "tail_call_delegates_to_stock_writer": true,
+      "descriptor_guard": {
+        "finite_only": true,
+        "maximum_absolute_input": 64.0
+      },
+      "fresh_descriptor_results_are_repeatable": true,
+      "general_affine_scaling": true,
+      "arguments_preserved": true
+    }
+  },
+  "af_detect_included": false,
+  "af_detect_reason": "The current v36-lite AF core uses code and dispatcher spans that overlap Fenestra r31; merging it without a new relocation would overwrite Fenestra behavior.",
+  "non_eg_modules_preserved": true,
+  "package_readback": "PASS",
+  "crc16": "PASS",
+  "camera_verified": false,
+  "full_qemu": false,
+  "same_frame_h265_link_proven": false
+}

@@ -1,0 +1,122 @@
+# YCX81 Fenestra r31 与 NikoZ8S 组合
+
+## 结论
+
+[`YCX81/z8-qemu`](https://github.com/YCX81/z8-qemu) 本身是 C 3.11 整机仿真与验证平台，
+不应直接打进相机固件。它配套的
+[`YCX81/fenestra-z8`](https://github.com/YCX81/fenestra-z8) 才包含相机端补丁和
+离线构建器。本项目已从后者提交
+`a2bd99b4fb63e370a127e4b5fc690d20d4239420` 的
+`V71.7-r31 live-filmsim-nofenestra` 生成一个组合候选。
+
+`z8-qemu` 固定检查到提交
+`34f6977ecfac3ceb642caff4dc927b695c2854a5`。它是
+`04.16` 相机包的上游仿真与验证参考，不是固件运行组件。
+
+当前本地产物：
+
+- 文件：
+  `D:/NIK/work/z8-fenestra-r31/output-niko-r31-gyro-cardwav-final/Z_8_0416.bin`
+- 显示/内部身份：`C 4.16` / `04.16.g1`
+- 大小：99,099,821 字节
+- SHA-256：
+  `761c97a82f5ae8b0f008a584b95802cfbd58e3766961cf9ccf57dcf6d5777d71`
+- EG SHA-256：
+  `78509beeb7c0bc27b45a131b2cc32209852b8f49abb49233e655e183fca98314`
+- Build ID：`0x6b10f7ba`
+
+仓库内只保存校验报告
+[`c0311-fenestra-r31-gyro-cardwav.json`](../reports/c0311-fenestra-r31-gyro-cardwav.json)，
+不保存 Nikon 原厂固件、修改后的完整固件或 Fenestra 的预编译私有产物。
+
+## 组合内容
+
+Fenestra r31 底座包含：
+
+- 上游 NikonFirmwarePatch v0.5.1 四组功能的重定位版本；
+- Live Photo、FilmSim、三档 HDF 与 Zf 动态胶片颗粒；
+- 照片菜单 3D LUT 和实时取景 LUT 预览；
+- C64 自定义优化校准槽；
+- 持久化竖屏录像；
+- H.265、H.264、ProRes、N-RAW 双管线原生 S&Q；
+- 只读 USB PTP 诊断；
+- 简、繁、英、日四语菜单。
+
+NikoZ8S 在这份底座上增加：
+
+- 卡内 `CUSTOM_SOUND/*.wav` 快门声；
+- 原厂 Gyro 仿射矩阵 `1.125` 倍增强；
+- 将卡内 WAV 的标签钩子链接到 Fenestra 文本解析器
+  `0x401ec470`，非 WAV 标签继续交给 Fenestra；
+- 将 Gyro 钩子从被 Fenestra 占用的 `0x409b0000` 移到
+  `0x409d9000`，位于 Fenestra 已声明的两个代码区之间。
+
+## 打包工具入口
+
+本地 `Z8_4.52V3功能打包工具/build_tool.pyw` 已增加两条明确分开的路线：
+
+1. 经典 `04.52` 路线：四组 NFP、单点 AF、卡内 WAV 与 Gyro 可按现有规则组合；
+2. YCX81 Fenestra r31 路线：固定输出 `04.16.g1` 候选，自动包含 Fenestra
+   r31、四组 NFP、Live Photo、FilmSim/HDF/颗粒、3D LUT、C64、持久化竖屏
+   录像及直方图修复、原生 S&Q、只读 USB PTP、卡内 WAV 与 Gyro。
+
+YCX81 路线调用
+[`tools/build_ycx81_profile.py`](../tools/build_ycx81_profile.py)。该脚本先要求
+`fenestra-z8` 和 `z8-qemu` 都位于已审阅提交，再调用现有组合构建器与独立
+验证器，生成 `ycx81-integration.json`、`功能摘要.md` 和完整 sidecar ZIP。
+如果上游 HEAD 发生变化，脚本默认停止；审阅差异后可显式允许该次构建。
+
+可以在 PowerShell 中先检查环境：
+
+```powershell
+python D:\NIK\NikoZ8S\tools\build_ycx81_profile.py `
+  --root D:\NIK `
+  --check-only
+```
+
+也可以完全离线构建：
+
+```powershell
+python D:\NIK\NikoZ8S\tools\build_ycx81_profile.py `
+  --root D:\NIK `
+  --stock D:\NIK\work\z8-c0311-raw-pre\evidence\Z_8_0311.bin `
+  --output D:\NIK\work\z8-fenestra-r31\output-niko-r31-profile
+```
+
+`z8-qemu` 中以下内容属于电脑侧模型，不会被写入升级包：Z8 guest 与 EXPEED
+设备模型、Wave5 H.264/HEVC/RAW 模型、虚拟 CFexpress/NAND、卡热插拔、
+MCU/IMU/镜头/USB/显示模型、Bayer 注入、网页 Lab、trace 插件和派生仿真
+MAIN。工具只记录该项目的用途与提交，不把 QEMU 可执行文件冒充固件功能。
+
+## 未并入单点 AF
+
+现有 v36-lite 单点 AF 核和 arena 使用 `0x401a0000`、`0x401e4000` 等区域，
+其分派与文本跨度同 Fenestra 的大量菜单、Live Photo 和 S&Q 代码重叠。静态
+比较发现约 7,832 个冲突字节，集中在 `0x40000`、`0x84000` 代码洞穴和
+`0x4032e130` 文本分派点。直接把 AF 层覆盖上去会破坏 Fenestra 功能，因此
+本组合明确不包含单点 AF。要同时拥有两者，需要先重新链接 AF 核到未占用区域，
+并为文本分派建立真正的多路链。
+
+## 验证
+
+- Fenestra 官方 CLI 从原厂 C 3.11 重建的 r31 黄金包 SHA-256 为
+  `f3805d446033e5410eb499588ac8458c433aa52f6d2c2101512173ede89ac3f5`。
+- Fenestra 构建器的 8 项预编译/源码路径测试全部通过。
+- 完整 Fenestra 底座通过其独立契约检查：loader 终点、Pool #6、
+  NFP 重定位、64 字节通道、XM6 ELF 和关键 UI 分支均通过。
+- 组合候选通过五模块重封装、CRC、非 EG 模块保持、28 个卡内 WAV
+  替换窗口、标签链模拟，以及 Gyro 重定位的调用点、洞穴、
+  NaN/Inf/幅度回退和尾调用测试。
+- 原卡内 WAV ARM 集成测试 `27/27`、staged I/O 回归 `13/13` 通过。
+- 两次独立构建逐字节一致。
+
+## 证据边界
+
+这个候选没有刷机、写卡、连接实体相机或完成 C 3.11 整机 QEMU 录像。
+“Fenestra 契约通过”和“组合包回读通过”不等于相机接受、录制像素正确或
+S&Q/实况照片/防抖在真机稳定。必须先验证 Fenestra r31 底座，再验证
+Gyro 和卡内 WAV 的交互。
+
+`fenestra-z8` 的相机端适配采用 CC BY-NC-SA 4.0 并附摄影用途许可；
+NikoZ8S 原创部分采用 GPL-3.0-only。两种许可证不自动合并。当前做法是
+在本地作为独立上游组件调用，保留各自许可证、署名和变更记录。

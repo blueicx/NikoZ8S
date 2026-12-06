@@ -1,0 +1,294 @@
+{
+  "script_version": 1,
+  "firmware_baseline": "Nikon Z8 C 3.12",
+  "component_size": 81807711,
+  "component_sha256": "0a0a0afda5d11049bbbbab698c8db88223fda6ecf2d1231c68aa8f8f93b0a09a",
+  "image_base": "0x40160000",
+  "layout": {
+    "image_base": "0x40160000",
+    "code_start": "0x40980000",
+    "code_end": "0x40980258",
+    "code_bytes": 600,
+    "duration_handler": "0x40980170",
+    "text_copy_end_site": "0x41184d8c",
+    "text_copy_end": "0x40a20000",
+    "pcm_slots": {
+      "full_phrase": {
+        "address": "0x409a0000",
+        "bytes": 220800
+      },
+      "compact_phrase": {
+        "address": "0x409d5f00",
+        "bytes": 154752
+      },
+      "single_meow": {
+        "address": "0x409fbc00",
+        "bytes": 59520
+      },
+      "short_meow": {
+        "address": "0x40a0a500",
+        "bytes": 28800
+      },
+      "chirp": {
+        "address": "0x40a11600",
+        "bytes": 9600
+      }
+    },
+    "patch_windows": [
+      {
+        "offset": "0x820000",
+        "bytes": 600,
+        "purpose": "mode/speed selector, duration trampoline and resource getters"
+      },
+      {
+        "offset": "0x1024d8c",
+        "bytes": 8,
+        "purpose": "extend loaded text/data copy through the custom PCM bank"
+      },
+      {
+        "offset": "0xcd1718",
+        "bytes": 4,
+        "purpose": "redirect custom sound IDs to per-class scheduler durations"
+      },
+      {
+        "offset": "0xe20c64",
+        "bytes": 4,
+        "purpose": "redirect shutter selector call at 0x40f80c64"
+      },
+      {
+        "offset": "0xe20f14",
+        "bytes": 4,
+        "purpose": "redirect shutter selector call at 0x40f80f14"
+      },
+      {
+        "offset": "0x3e57dc8",
+        "bytes": 8,
+        "purpose": "sound ID 6 address getter"
+      },
+      {
+        "offset": "0x3e57e98",
+        "bytes": 8,
+        "purpose": "sound ID 6 length getter"
+      },
+      {
+        "offset": "0x3e57e00",
+        "bytes": 8,
+        "purpose": "sound ID 13 address getter"
+      },
+      {
+        "offset": "0x3e57ed0",
+        "bytes": 8,
+        "purpose": "sound ID 13 length getter"
+      },
+      {
+        "offset": "0x3e57e20",
+        "bytes": 8,
+        "purpose": "sound ID 17 address getter"
+      },
+      {
+        "offset": "0x3e57ef0",
+        "bytes": 8,
+        "purpose": "sound ID 17 length getter"
+      },
+      {
+        "offset": "0x3e57e40",
+        "bytes": 8,
+        "purpose": "sound ID 21 address getter"
+      },
+      {
+        "offset": "0x3e57f10",
+        "bytes": 8,
+        "purpose": "sound ID 21 length getter"
+      },
+      {
+        "offset": "0x3e57e60",
+        "bytes": 8,
+        "purpose": "sound ID 25 address getter"
+      },
+      {
+        "offset": "0x3e57f30",
+        "bytes": 8,
+        "purpose": "sound ID 25 length getter"
+      }
+    ],
+    "upstream_raw_cave": {
+      "start": "0x40960000",
+      "end_exclusive": "0x40970000",
+      "disjoint": true
+    },
+    "camera_verified": false
+  },
+  "cave_ranges": {
+    "upstream_raw_code_cave": {
+      "start": "0x40960000",
+      "end_exclusive": "0x40970000",
+      "file_offset": "0x800000",
+      "bytes": 65536,
+      "nonzero_bytes": 0,
+      "sha256": "de2f256064a0af797747c2b97505dc0b9f3df0de4f489eac731c23ae9ca9cc31"
+    },
+    "custom_code_cave": {
+      "start": "0x40980000",
+      "end_exclusive": "0x40990000",
+      "file_offset": "0x820000",
+      "bytes": 65536,
+      "nonzero_bytes": 0,
+      "sha256": "de2f256064a0af797747c2b97505dc0b9f3df0de4f489eac731c23ae9ca9cc31"
+    },
+    "custom_pcm_bank": {
+      "start": "0x409a0000",
+      "end_exclusive": "0x40a20000",
+      "file_offset": "0x840000",
+      "bytes": 524288,
+      "nonzero_bytes": 0,
+      "sha256": "07854d2fef297a06ba81685e660c332de36d5d18d546927d30daad6d7fda1541"
+    }
+  },
+  "stock_interfaces": {
+    "selector_call_sites": [
+      "0x40f80c64",
+      "0x40f80f14"
+    ],
+    "stock_selector": "0x40f9ce08",
+    "duration_estimator": "0x40e31718",
+    "stock_duration_body": "0x40e34d2c",
+    "address_getters": {
+      "6": "0x40e34748",
+      "13": "0x40e347dc",
+      "17": "0x40e3482c",
+      "21": "0x40e3487c",
+      "25": "0x40e348cc"
+    },
+    "length_getters": {
+      "6": "0x40e349a0",
+      "13": "0x40e34930",
+      "17": "0x40e34930",
+      "21": "0x40e34930",
+      "25": "0x40e34930"
+    },
+    "loader_input_bytes": "09009652080100cb"
+  },
+  "patch_windows": [
+    {
+      "offset": "0x820000",
+      "bytes": 600,
+      "input_sha256": "bd50e12c55dda3ee443c1cb6d71c7bcf6351c4ec96f7bc8d6adec015d1192eea",
+      "output_sha256": "54cb43e73e71a7bbd7f9e38f25f5b924aeafd50d84c3af435c0fca009645b5f9",
+      "purpose": "mode/speed selector, duration trampoline and resource getters"
+    },
+    {
+      "offset": "0x1024d8c",
+      "bytes": 8,
+      "input_sha256": "48c1df26cc6feaa69dda09f457e9966fed009208b7053ef50f77b6d12d10e9af",
+      "output_sha256": "0920f16ba214453b0449bec24ae438411f1adbb10efe8605ced2ba7478b69b47",
+      "purpose": "extend loaded text/data copy through the custom PCM bank"
+    },
+    {
+      "offset": "0xcd1718",
+      "bytes": 4,
+      "input_sha256": "8951615068b5b2788a071d0b80a823eb4cb8ba0be2c4159f99f450a453b81a26",
+      "output_sha256": "bc49bc45dfea525c3fa0ed4a8b605d1a21cd7b513b388cc4afd1011d4e5457a8",
+      "purpose": "redirect custom sound IDs to per-class scheduler durations"
+    },
+    {
+      "offset": "0xe20c64",
+      "bytes": 4,
+      "input_sha256": "1168a56e4bd08d9f433c3589405a325549f263aa089859ecceb14e89e181067b",
+      "output_sha256": "5956d3bf8570c99aa89343ac11168cc911116af3370c1a184934cf45f34d5f80",
+      "purpose": "redirect shutter selector call at 0x40f80c64"
+    },
+    {
+      "offset": "0xe20f14",
+      "bytes": 4,
+      "input_sha256": "e17578fe528ef25026f011a17588d165043b56621b66877c9eb3aa908f11153f",
+      "output_sha256": "eae8fdf1bb03e0a83cf7162e8128bab342f8cddd6134b506d8a00d7162c39c73",
+      "purpose": "redirect shutter selector call at 0x40f80f14"
+    },
+    {
+      "offset": "0x3e57dc8",
+      "bytes": 8,
+      "input_sha256": "734cc2d062a0e5ff3533ce6bba8ea80e246b3c1ae6979539caed61465d06a5bb",
+      "output_sha256": "d98d7d714fa9ba96221c49207cbd543aa75f55358b6bbf27a40488542377d196",
+      "purpose": "sound ID 6 address getter"
+    },
+    {
+      "offset": "0x3e57e98",
+      "bytes": 8,
+      "input_sha256": "b837183abe0d43fb8d3531ae5e1b0807087a726e5cb9a2015e9254f3017e94e3",
+      "output_sha256": "7fface5bcf04923b9874e911d7b833ce3b27c7e32187bf745ecd90b342dfcdcf",
+      "purpose": "sound ID 6 length getter"
+    },
+    {
+      "offset": "0x3e57e00",
+      "bytes": 8,
+      "input_sha256": "00e035098e01b92a2e9c06f3277ae178fb38ce6cd2e7c9975941af17710b451b",
+      "output_sha256": "f2b993e8746570bb9788b3255298ba886725e804f332c22ddfa1f0e3851f2853",
+      "purpose": "sound ID 13 address getter"
+    },
+    {
+      "offset": "0x3e57ed0",
+      "bytes": 8,
+      "input_sha256": "151a4d45769fb954dff0707e733fe84afa17c90709e248f7e827b2fbdf6f3cbc",
+      "output_sha256": "d390bb1d2b8dfcdd59d28eb0796281d1b811bf087da6458f9226b7d46248f7e4",
+      "purpose": "sound ID 13 length getter"
+    },
+    {
+      "offset": "0x3e57e20",
+      "bytes": 8,
+      "input_sha256": "ad3ccab804c8d58388218dd8ff240e8a208f186d03a72579eb4d5d6a2fc5cbd1",
+      "output_sha256": "82f13aa6b08c78a9a6e0b0a495913c55de509cb9a0c7e76522adf5340f7177e6",
+      "purpose": "sound ID 17 address getter"
+    },
+    {
+      "offset": "0x3e57ef0",
+      "bytes": 8,
+      "input_sha256": "151a4d45769fb954dff0707e733fe84afa17c90709e248f7e827b2fbdf6f3cbc",
+      "output_sha256": "2d8cdecf87204dc08d6abeb2736da79ce4623c94382ea6196b4ee8d68472e893",
+      "purpose": "sound ID 17 length getter"
+    },
+    {
+      "offset": "0x3e57e40",
+      "bytes": 8,
+      "input_sha256": "9b341f9bce7e30a2056904261ea1f9af5fff5eb00b2fb7066d6f03802513ca1c",
+      "output_sha256": "c358c3d8b38f2afd4e055ee0f985c2b832a8723f550456ced7f1a72707f647a6",
+      "purpose": "sound ID 21 address getter"
+    },
+    {
+      "offset": "0x3e57f10",
+      "bytes": 8,
+      "input_sha256": "151a4d45769fb954dff0707e733fe84afa17c90709e248f7e827b2fbdf6f3cbc",
+      "output_sha256": "41093d575b687f02ca8a4bf45c6412beb4377d9463a410d1223764ebf3d10a34",
+      "purpose": "sound ID 21 length getter"
+    },
+    {
+      "offset": "0x3e57e60",
+      "bytes": 8,
+      "input_sha256": "24d1125c3aafe5ba19486b1bd0134108e6c1f60665950819734bad20beb3fa7f",
+      "output_sha256": "559255758dc2a68d47daee3e7754c8fe9bfd69847c141338275d7051ee6f2bee",
+      "purpose": "sound ID 25 address getter"
+    },
+    {
+      "offset": "0x3e57f30",
+      "bytes": 8,
+      "input_sha256": "151a4d45769fb954dff0707e733fe84afa17c90709e248f7e827b2fbdf6f3cbc",
+      "output_sha256": "39d104803562587b902062ba826b3cf8c6d256333379cdda502aa99e2843d0f8",
+      "purpose": "sound ID 25 length getter"
+    }
+  ],
+  "assertions": {
+    "component_identity_verified": true,
+    "candidate_ranges_zero_filled_in_stock_component": true,
+    "upstream_raw_code_cave_disjoint": true,
+    "stock_selector_and_duration_entries_verified": true,
+    "resource_table_entries_verified": true,
+    "generated_selector_fully_disassembles": true,
+    "text_copy_extension_encoded": true
+  },
+  "evidence_boundaries": [
+    "Zero-filled file ranges do not alone prove runtime mapping or instruction-fetch permission.",
+    "The loader-copy extension has not been executed by the updater or boot chain.",
+    "No modified firmware package, PCM payload, card image or camera write was produced.",
+    "Queueing, preemption, physical speaker output and continuous capture remain camera-unverified."
+  ],
+  "camera_verified": false
+}

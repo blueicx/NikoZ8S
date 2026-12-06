@@ -1,0 +1,71 @@
+{
+  "status": "BUILT_AND_VERIFIED_OFFLINE",
+  "profile": "ycx81-fenestra-r31-niko-gyro-cardwav",
+  "identity": "04.16.g1",
+  "upstreams": {
+    "fenestra-z8": {
+      "commit": "a2bd99b4fb63e370a127e4b5fc690d20d4239420",
+      "role": "camera-side overlay and offline builder"
+    },
+    "YCX81/z8-qemu": {
+      "commit": "34f6977ecfac3ceb642caff4dc927b695c2854a5",
+      "role": "host-side emulator and verification reference",
+      "packaged_into_firmware": false
+    }
+  },
+  "stock_package_sha256": "d67413c2ede6b9ce8887175f20700bd9fbad2a973a4820968c45503d15d80d96",
+  "output": {
+    "filename": "Z_8_0416.bin",
+    "bytes": 99099821,
+    "sha256": "761c97a82f5ae8b0f008a584b95802cfbd58e3766961cf9ccf57dcf6d5777d71",
+    "eg_bytes": 81856415,
+    "eg_sha256": "78509beeb7c0bc27b45a131b2cc32209852b8f49abb49233e655e183fca98314",
+    "build_id": "0x6b10f7ba"
+  },
+  "archive": {
+    "bytes": 196873836,
+    "sha256": "b8112b691afa40477c24b8320883a35aeb6aad09d7405db094795aaaa9f2649f",
+    "contains_proprietary_firmware": true,
+    "repository_distribution": false
+  },
+  "verification": {
+    "status": "STATIC_AND_PACKAGE_CHECKS_PASS",
+    "report_sha256": "926264deefc8f0450daf57544532e751cbdfffb629412026b98b98e352a49e50",
+    "fenestra_contract": "PASS",
+    "card_wav_patch_count": 28,
+    "card_wav_text_chain": "PASS",
+    "gyro_emulation": "PASS",
+    "package_readback": "PASS",
+    "crc16": "PASS"
+  },
+  "included_camera_features": [
+    "video-recording",
+    "log-colour",
+    "still-photo-tools",
+    "raw-precapture",
+    "Live Photo",
+    "FilmSim and HDF",
+    "3D LUT",
+    "C64 picture-control slots",
+    "portrait video with OSD and histogram fixes",
+    "native dual-pipeline S&Q",
+    "read-only USB PTP diagnostics",
+    "card WAV shutter sound",
+    "stock Gyro affine-matrix gain"
+  ],
+  "excluded_camera_features": {
+    "single_point_af": "Fenestra code-window and text-dispatch conflicts require relocation"
+  },
+  "qemu_only_features": [
+    "guest and EXPEED peripheral models",
+    "Wave5 H.264/HEVC/RAW models",
+    "virtual media and card hotplug",
+    "MCU, IMU, lens, USB and display models",
+    "Bayer injection and browser Lab",
+    "trace plugins and whole-guest test drivers",
+    "derived simulation MAIN images"
+  ],
+  "camera_verified": false,
+  "full_qemu": false,
+  "same_frame_h265_link_proven": false
+}

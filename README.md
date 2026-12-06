@@ -9,12 +9,31 @@ NikoZ8S 是一个面向 Nikon Z8 的个人、离线、可复现固件研究项�
 
 ## 当前范围
 
-- 以官方 Z8 C 3.12 为唯一固件基线，旧版本地址必须重新验证。
+- 声音研究以官方 Z8 C 3.12 为基线；Gyro 同时维护两条线：官方 C 3.12
+  上的独立 Gyro-only 实验包，以及官方 C 3.11 / 04.52 打包链上的组合候选。
+  两条线的地址、包结构和验收证据不得混用。
 - 静态分析声音请求、消息分派、PCM 描述符和播放状态机。
 - 准备自然长度、48 kHz、双声道、s16le 的自定义快门声候选。
+- 根据释放模式与实际 CL/CH 连拍速度选择声音长度；高速 C 模式按可听闻
+  间隔限速，详见 [快门声策略](docs/shutter-audio-policy.md)。
+- 选择器已经生成 600 字节的候选 AArch64 实现，使用固件已有的绝对播放
+  截止时间控制连拍节奏；固件输入、资源表和 15 个精确补丁窗口记录在
+  [选择器接口](docs/selector-interface.md) 与
+  [C 3.12 静态清单](reports/c0312-layout.json)。
 - RAW 预拍复用并跟踪
   [`XinmiaoZhao/NikonFirmwarePatch`](https://github.com/XinmiaoZhao/NikonFirmwarePatch)，
   不在本项目重复实现。
+- Gyro e-VR 研究以 WonderLantern Z30 的公开设计为参考。C 3.12 已有独立、
+  保留原厂包身份的 Gyro-only 离线候选；C 3.11 / 04.52 打包链另有带上游功能
+  的组合候选。两者都只增强原厂 Gyro 仿射矩阵，与完整的 Z30 ICM-42605
+  纯陀螺前端仍有明确差距，详见
+  [Gyro e-VR 研究边界](docs/gyro-evr.md)。
+- YCX81 的 Fenestra r31 已作为独立的相机端上游组件接入本地离线构建流程；
+  Gyro 与卡内 WAV 已完成组合，单点 AF 因代码洞穴和文本分派冲突暂未并入，
+  详见 [Fenestra r31 组合说明](docs/fenestra-r31.md)。
+- `04.52V3` 图形打包工具已增加 YCX81 r31 路线。该路线固定打包 Fenestra
+  全部相机端功能、四组 NFP、卡内 WAV 与 Gyro；QEMU 的设备模型、Wave5
+  模型、虚拟卡和实验测试驱动仍留在电脑侧，不写进固件。
 - 真机刷写、写卡和硬件调试均需单独授权与单独验收。
 
 ## 证据边界
@@ -54,6 +73,12 @@ NikoZ8S 是一个面向 Nikon Z8 的个人、离线、可复现固件研究项�
 - [@WonderLantern](https://github.com/WonderLantern) —
   [z9-qemu](https://github.com/WonderLantern/z9-qemu) 与
   [z7-qemu](https://github.com/WonderLantern/z7-qemu)，相机模型、模拟器及协议研究。
+- [@YCX81](https://github.com/YCX81) —
+  [Fenestra for Z8](https://github.com/YCX81/fenestra-z8) 与
+  [z8-qemu 分支](https://github.com/YCX81/z8-qemu)，Fenestra 相机端适配、
+  原生 S&Q、实况照片与整机仿真验证。
+- [@South-Bridge](https://github.com/South-Bridge) —
+  Z8 单点 AF 拍摄对象侦测和卡内 WAV 快门声移植。
 - [@simeonpilgrim](https://github.com/simeonpilgrim) —
   [nikon-firmware-tools](https://github.com/simeonpilgrim/nikon-firmware-tools)，
   固件包格式研究参考。
@@ -63,14 +88,64 @@ NikoZ8S 是一个面向 Nikon Z8 的个人、离线、可复现固件研究项�
 
 ## 状态
 
-- 固件基线：Nikon Z8 C 3.12
-- 当前阶段：离线静态研究
-- 修改固件包：未生成
+- 声音固件基线：Nikon Z8 C 3.12
+- Gyro-only 固件基线：Nikon Z8 C 3.12
+- Gyro / 04.52 组合固件基线：Nikon Z8 C 3.11
+- 主组件 SHA-256：
+  `0a0a0afda5d11049bbbbab698c8db88223fda6ecf2d1231c68aa8f8f93b0a09a`
+- 当前阶段：离线静态研究与候选补丁生成；选择器、时长入口和资源表窗口已
+  通过 Capstone/主机模型测试，并已对照实际 C 3.12 主组件审核；首轮合成
+  音色经用户试听判定不像猫叫，已保留为失败样本并从候选中移除；三套
+  可溯源的真实猫叫试听候选和一条 1.91 秒自然长度参考已生成
+- 最终喵声音色：未批准；真实猫叫候选仍待用户试听选择
+- RAW 预拍组合：上游公开配方仍针对 C 3.11，C 3.12 合并被
+  `blocked_by_upstream_base_mismatch` 阻止
+- Gyro e-VR（C 3.12）：独立 Gyro-only 候选已生成，完整包 SHA-256 为
+  `3d10b09eb7c6fd7b86dc3d7d376febdad5b40c0b6f6ebedfa2630f8f3e415d64`；
+  原厂包版本与五个模块目录保持不变，只有 EG 的声明补丁窗口发生变化
+- Gyro e-VR（C 3.11）：三个独立增强矩阵候选以及一个包含四组上游功能、
+  卡内 WAV 和单点 AF 的最大组合已生成并通过离线校验
+- Fenestra r31 组合：`04.16.g1` 候选已生成，包含 Fenestra 原生功能、
+  四组 NFP、卡内 WAV 和重定位 Gyro；完整包 SHA-256 为
+  `761c97a82f5ae8b0f008a584b95802cfbd58e3766961cf9ccf57dcf6d5777d71`
+- YCX81 打包入口：图形工具中的“YCX81 Fenestra r31”路线会检查
+  `fenestra-z8` 与 `z8-qemu` 固定提交，调用离线构建器、独立验证器，
+  写入来源记录并生成包含 sidecar 的 ZIP
+- Fenestra 单点 AF：未并入；当前 v36-lite 配方与 Fenestra 的代码洞穴及
+  文本分派窗口冲突
+- Gyro 共同限制：同帧 H.265 传递与真机效果尚未验收
+- 04.52V3 本地工具已加入 Gyro 第 ⑦ 项；包含四组上游功能、卡内 WAV 和
+  单点 AF 的最大组合已通过确定性离线校验
+- 修改固件包：仓库内不提供；本地 C 3.12 Gyro-only 与 C 3.11 / 04.52
+  组合离线候选已生成
 - 真机刷写：未执行
 - 真机功能验收：未完成
+
+## 本地验证
+
+测试和反汇编使用 `capstone==5.0.6`。在当前开发环境可先设置本地包路径：
+
+```powershell
+$env:PYTHONPATH='D:\NIK\tools\python'
+python -m unittest discover -s .\tests -v
+python .\tools\validate_c0312_layout.py `
+  'D:\NIK\work\z8-c0312-raw-pre\evidence\decoded\eg2070_031200.bi' `
+  --json .\reports\c0312-layout.json `
+  --disasm .\reports\c0312-selector.disasm.txt
+python .\tools\audit_combined_loader.py `
+  'D:\NIK\work\z8-c0312-raw-pre\evidence\decoded\eg2070_031200.bi' `
+  --upstream-profile 'D:\NIK\external\NikonFirmwarePatch\resources\precapture.json' `
+  --json .\reports\c0312-combined-loader.json
+python .\tools\build_ycx81_profile.py --root 'D:\NIK' --check-only
+```
+
+校验器只读取用户提供的解码组件。它验证固件身份、空洞字节、入口分支、
+资源 getter、装载终点补丁和生成代码完整性，并审计与本地上游配方的共享
+窗口兼容性；它不生成可刷固件。
 
 ## 许可
 
 本仓库原创的研究文档和工具采用 **GPL-3.0-only**。Nikon 固件及其衍生数据不因
 本仓库许可证而获得任何再许可；引用项目的代码、名称和材料继续适用其各自的
-许可证与版权声明。
+许可证与版权声明。外部快门声录音的来源、许可证、哈希和审核状态见
+[音频来源记录](docs/audio-sources.md)。

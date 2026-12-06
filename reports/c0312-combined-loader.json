@@ -1,0 +1,63 @@
+{
+  "merge_status": "blocked_by_upstream_base_mismatch",
+  "upstream_base_compatible": false,
+  "shared_loader": {
+    "offset": "0x1024d8c",
+    "va": "0x41184d8c",
+    "bytes": 8,
+    "component_input_sha256": "48c1df26cc6feaa69dda09f457e9966fed009208b7053ef50f77b6d12d10e9af",
+    "component_input_source": "component_not_supported_by_upstream_recipe",
+    "upstream_end": "0x40970000",
+    "upstream_output_sha256": "358811743bb777fe9243250116eefd2d9ce5d1f7fa157fb3701afc6f57cb0e89",
+    "final_end": "0x40a20000",
+    "final_output_bytes": "080080d24814a8f2",
+    "final_output_sha256": "0920f16ba214453b0449bec24ae438411f1adbb10efe8605ced2ba7478b69b47",
+    "resolution": "write the NikoZ8S endpoint once after applying every non-loader upstream edit"
+  },
+  "upstream": {
+    "profile_id": "z8-c311-precapture-v4",
+    "patches": 37,
+    "code_bytes": 33117,
+    "code_sha256": "d71bffd5f64105eeda35d627c5f628dd4c9da6a976c3ba2de09667ea5e49e224",
+    "c0312_stock_loader_matches_recipe": false,
+    "raw_code_cave": {
+      "start": "0x40960000",
+      "end_exclusive": "0x40970000"
+    }
+  },
+  "niko": {
+    "patch_windows": 15,
+    "code_start": "0x40980000",
+    "code_end": "0x40980258",
+    "pcm_bank_start": "0x409a0000",
+    "pcm_bank_end": "0x40a20000"
+  },
+  "conflicts": [
+    {
+      "upstream_offset": "0x1024d8c",
+      "upstream_bytes": 8,
+      "upstream_purpose": "extend text copy to 0x40970000",
+      "niko_offset": "0x1024d8c",
+      "niko_bytes": 8,
+      "niko_purpose": "extend loaded text/data copy through the custom PCM bank"
+    }
+  ],
+  "unexpected_conflicts": [],
+  "blocking_reasons": [
+    "the pinned upstream recipe does not accept this component's reviewed loader input"
+  ],
+  "merge_order": [
+    "apply every upstream RAW edit",
+    "apply every NikoZ8S edit at its reviewed offset",
+    "write the shared loader endpoint last with 0x40a20000"
+  ],
+  "package_built": false,
+  "runtime_verified": false,
+  "camera_verified": false,
+  "component": {
+    "path": "D:\\NIK\\work\\z8-c0312-raw-pre\\evidence\\decoded\\eg2070_031200.bi",
+    "bytes": 81807711,
+    "sha256": "0a0a0afda5d11049bbbbab698c8db88223fda6ecf2d1231c68aa8f8f93b0a09a"
+  },
+  "upstream_profile": "D:\\NIK\\external\\NikonFirmwarePatch\\resources\\precapture.json"
+}
