@@ -1,5 +1,5 @@
 {
-  "status": "BLOCKED_BY_RELOCATION_AND_MULTIWAY_HOOKS",
+  "status": "OVERLAP_MAP_REQUIRES_RELOCATION_AND_MULTIWAY_HOOKS",
   "stock_eg_sha256": "f85e0138e2f5e660ece8560de62e0d12cb795e0e14983e50f20b61dce906c46c",
   "fenestra_overlay": {
     "profile_id": "z8-c311-v71r7-nofenestra",

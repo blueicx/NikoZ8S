@@ -1,6 +1,7 @@
 {
   "status": "OFFLINE_DEVICE_TEST_PLAN_READY",
   "identity": "04.16.g1",
+  "af_identity": "04.16.a1",
   "artifacts": {
     "stock_c311": {
       "bytes": 99051117,
@@ -17,17 +18,29 @@
     "combined": {
       "bytes": 99099821,
       "sha256": "761c97a82f5ae8b0f008a584b95802cfbd58e3766961cf9ccf57dcf6d5777d71"
+    },
+    "combined_af": {
+      "bytes": 99099821,
+      "sha256": "8594d09c710f33df956c1af7ca205c6d2dfa996c6f754e4b83b22c25aa33a3df"
     }
   },
   "upstreams": {
     "fenestra-z8": "a2bd99b4fb63e370a127e4b5fc690d20d4239420",
-    "YCX81/z8-qemu": "34f6977ecfac3ceb642caff4dc927b695c2854a5"
+    "YCX81/z8-qemu": "34f6977ecfac3ceb642caff4dc927b695c2854a5",
+    "South-Bridge/z8-single-point-subject-detection": "b1abf5553aa2d175ad3d76609f8cd19e3aa5c63b"
   },
   "verification": {
     "status": "STATIC_AND_PACKAGE_CHECKS_PASS",
     "camera_verified": false,
     "full_qemu": false,
     "same_frame_h265_link_proven": false
+  },
+  "af_verification": {
+    "status": "STATIC_AND_PACKAGE_CHECKS_PASS",
+    "card_wav_arm_tests": 27,
+    "card_wav_staged_tests": 13,
+    "camera_verified": false,
+    "full_qemu": false
   },
   "device_write_authorized": false,
   "device_write_performed": false,
@@ -36,7 +49,8 @@
   "generated_plan": {
     "staging": [
       "untouched Fenestra r31 base 04.16.p0",
-      "combined NikoZ8S card-WAV and Gyro package 04.16.g1"
+      "combined NikoZ8S card-WAV and Gyro package 04.16.g1",
+      "combined relocated single-point AF, card-WAV and Gyro package 04.16.a1"
     ],
     "safe_bypass_modes": [
       "boot without a card",
@@ -47,6 +61,7 @@
       "official C 3.11",
       "official C 3.12"
     ],
-    "pre_stock_rollback_condition": "Photo image area must be FX"
+    "pre_stock_rollback_condition": "Photo image area must be FX",
+    "custom_audio_scope": "cat audio excluded; neutral WAV format probe only"
   }
 }

@@ -54,21 +54,33 @@ class FenestraDevicePreflightTests(unittest.TestCase):
                 "stock_c312": artifact(Path("stock312.bin"), "stock C312", b"312"),
                 "fenestra_base": artifact(Path("base.bin"), "base", b"base"),
                 "combined": artifact(Path("combined.bin"), "combined", b"combined"),
+                "combined_af": artifact(Path("combined-af.bin"), "combined AF", b"combined-af"),
             }
         }
         plan = PREFLIGHT.render_plan(report)
         self.assertIn("第一阶段：只验证 YCX81 r31 底座", plan)
-        self.assertIn("第二阶段：验证 `04.16.g1`", plan)
+        self.assertIn("第二阶段：验证 g1 `04.16.g1`", plan)
+        self.assertIn("第三阶段：验证 a1 `04.16.a1`", plan)
         self.assertIn("SAFE.FLAG", plan)
         self.assertIn("图像区域** 设为 **FX", plan)
         self.assertIn("原厂 C 3.12 恢复输入", plan)
         self.assertIn("出现上述情况时先断电", plan)
+        self.assertIn("猫叫或其他自定义音色候选不在本次测试范围内", plan)
+        self.assertNotIn("技术链通过后再测试自然长度猫叫候选", plan)
+
+    def test_pinned_sources_include_relocated_af(self) -> None:
+        self.assertEqual(
+            PREFLIGHT.AF_COMMIT,
+            "b1abf5553aa2d175ad3d76609f8cd19e3aa5c63b",
+        )
+        self.assertEqual(PREFLIGHT.AF_IDENTITY, "04.16.a1")
 
     def test_evidence_template_starts_unverified(self) -> None:
         report = {
             "artifacts": {
                 "fenestra_base": {"sha256": "base"},
                 "combined": {"sha256": "combined"},
+                "combined_af": {"sha256": "combined-af"},
             }
         }
         template = PREFLIGHT.evidence_template(report)
@@ -76,7 +88,8 @@ class FenestraDevicePreflightTests(unittest.TestCase):
         self.assertFalse(template["full_qemu"])
         self.assertFalse(template["rollback_required"])
         self.assertEqual(template["expected_packages"]["base"], "base")
-        self.assertEqual(template["expected_packages"]["combined"], "combined")
+        self.assertEqual(template["expected_packages"]["g1"], "combined")
+        self.assertEqual(template["expected_packages"]["a1"], "combined-af")
 
 
 if __name__ == "__main__":

@@ -23,6 +23,13 @@
         "sha256": "23686d0c47464791c9aca3234aae2fa857d7d7243e5ef044b3e93a63bb1beb6e",
         "not_a_meow": true
       }
+    },
+    "af": {
+      "identity": "04.16.a1",
+      "package_sha256": "8594d09c710f33df956c1af7ca205c6d2dfa996c6f754e4b83b22c25aa33a3df",
+      "activation_folder": "FENESTRA/",
+      "single_point_af": true,
+      "neutral_sound_probe": "CUSTOM_SOUND/Z8TEST.WAV"
     }
   },
   "recovery": {

@@ -1,0 +1,50 @@
+{
+  "status": "BUILT_AND_VERIFIED_OFFLINE",
+  "identity": "04.16.a1",
+  "camera_verified": false,
+  "full_qemu": false,
+  "upstreams": {
+    "fenestra-z8": "a2bd99b4fb63e370a127e4b5fc690d20d4239420",
+    "YCX81/z8-qemu": "34f6977ecfac3ceb642caff4dc927b695c2854a5",
+    "z8-single-point-subject-detection": "b1abf5553aa2d175ad3d76609f8cd19e3aa5c63b"
+  },
+  "stock_package_sha256": "d67413c2ede6b9ce8887175f20700bd9fbad2a973a4820968c45503d15d80d96",
+  "output": {
+    "bytes": 99099821,
+    "sha256": "8594d09c710f33df956c1af7ca205c6d2dfa996c6f754e4b83b22c25aa33a3df",
+    "eg_bytes": 81856415,
+    "eg_sha256": "e6dd6ae297a578072a7410c3c0cf5f323e8be1d0369c2140a806e4970c674ec8",
+    "build_id": "0x2f40b20d"
+  },
+  "archive": {
+    "bytes": 196880425,
+    "sha256": "5f682a8f71a956dffb74a8f7126687a296f7a24468c3a047cec29e6cfb4f644c"
+  },
+  "af_relocation": {
+    "core": "0x401da000",
+    "arena": "0x401dac00",
+    "text_dispatcher": "0x401dca00",
+    "q3_hook": "0x40f3d814",
+    "hook_count": 33,
+    "internal_relative_displacements_preserved": true
+  },
+  "verification": {
+    "status": "STATIC_AND_PACKAGE_CHECKS_PASS",
+    "fenestra_contract": "PASS",
+    "af_hooks": "PASS",
+    "text_dispatch": "PASS",
+    "card_text_chain": "PASS",
+    "card_wav_patch_count": 28,
+    "card_wav_arm_tests": 27,
+    "card_wav_staged_tests": 13,
+    "gyro_emulation": "PASS",
+    "package_readback": "PASS",
+    "crc16": "PASS"
+  },
+  "remaining": [
+    "whole-guest QEMU verification",
+    "physical Nikon Z8 acceptance",
+    "single-point AF menu/box coexistence and persistence on physical hardware",
+    "Fenestra and NFP Q3 regression on physical hardware"
+  ]
+}

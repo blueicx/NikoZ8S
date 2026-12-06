@@ -16,7 +16,8 @@ on a physical camera.
 |---|---|---|---|---|---|---|
 | Latest-firmware Gyro-only | official Nikon C 3.12 | stock public version preserved | `work/z8-c0311-gyro/output-c312-gyro/Z_8_0312.bin` | `3d10b09eb7c6fd7b86dc3d7d376febdad5b40c0b6f6ebedfa2630f8f3e415d64` | guarded stock Gyro affine-matrix gain | NFP groups, Fenestra, card WAV, AF |
 | Classic 04.52 maximum | official Nikon C 3.11 | `04.52.z2` | `work/z8-c0311-gyro/output-integrated/gyro-meow-full-final/Z_8_0452.bin` | `566a17b50c2796ccba638e08376ea47f899871e9f6cb565f034fcdfc027035b6` | all four NFP groups, single-point AF, card WAV, Gyro | Fenestra Live Photo, FilmSim/HDF, 3D LUT, C64, portrait fixes, native S&Q |
-| Fenestra r31 + Gyro / WAV | official Nikon C 3.11 | `04.16.g1` | `work/z8-fenestra-r31/output-niko-r31-ycx81-profile-final-v2/Z_8_0416.bin` | `761c97a82f5ae8b0f008a584b95802cfbd58e3766961cf9ccf57dcf6d5777d71` | all four relocated NFP groups, Live Photo, FilmSim/HDF/grain, 3D LUT, C64, portrait OSD/histogram, native S&Q, USB PTP, card WAV, Gyro | single-point AF |
+| Fenestra r31 g1 baseline | official Nikon C 3.11 | `04.16.g1` | `work/z8-fenestra-r31/output-niko-r31-ycx81-profile-final-v2/Z_8_0416.bin` | `761c97a82f5ae8b0f008a584b95802cfbd58e3766961cf9ccf57dcf6d5777d71` | all four relocated NFP groups, Live Photo, FilmSim/HDF/grain, 3D LUT, C64, portrait OSD/histogram, native S&Q, USB PTP, card WAV, Gyro | single-point AF |
+| Fenestra r31 + AF | official Nikon C 3.11 | `04.16.a1` | `work/z8-fenestra-r31/output-niko-r31-af-cardwav-gyro-final-wrapper/Z_8_0416.bin` | `8594d09c710f33df956c1af7ca205c6d2dfa996c6f754e4b83b22c25aa33a3df` | g1 plus relocated v36-lite single-point AF and Fenestra/Q3 bridges | physical camera acceptance |
 
 The C 3.11 Fenestra base is:
 
@@ -36,15 +37,12 @@ latest official public firmware and changing only the stock geometry handoff.
 Use the **classic 04.52 line** when single-point AF is required together with the
 four NFP feature groups, card WAV and Gyro.
 
-Use the **Fenestra `04.16.g1` line** when the priority is the broader camera-side
-feature set: Live Photo, FilmSim/HDF/grain, 3D LUT, C64, portrait fixes, native
-S&Q and USB diagnostics. Single-point AF remains excluded because its current
-core and text dispatcher have 8,001 blocking overlap bytes after identity
-exclusions. A zeroed 32 KiB linker tail at `0x401da000..0x401e2000` can hold
-the 9,152-byte core and arena pair, and constant-shift relocation preserves
-their 65/432 internal PC-relative displacements. The old-address hooks, entry
-patches and shared bridge contracts still require retargeting and multi-way
-tests.
+Use the **Fenestra `04.16.g1` line** as the conservative regression baseline
+for Live Photo, FilmSim/HDF/grain, 3D LUT, C64, portrait fixes, native S&Q and
+USB diagnostics. Use **`04.16.a1`** when single-point AF is required as well.
+The a1 package relocates the 9,152-byte AF core/arena pair into the zeroed
+32 KiB Fenestra linker tail, preserves their internal PC-relative
+displacements, and bridges the text, system-dispatch, UI and NFP Q3 paths.
 
 ## Evidence boundaries
 
@@ -69,8 +67,11 @@ tests.
 5. Confirm no-card, no-`FENESTRA/` and `SAFE.FLAG` safe bypass modes.
 6. Continue only when the base boots, records, decodes and persists settings.
 7. Test the NikoZ8S `04.16.g1` combination with stock A–E sounds first.
-8. Test a generated PCM tone, then the approved real-cat family.
-9. Compare Fenestra-base and combined Gyro clips using the same motion,
+8. Test `04.16.a1`, then verify the AF menu, detection box, checkbox refresh
+   and persistence.
+9. Test a generated PCM tone. Cat-recording integration is outside the current
+   approved scope.
+10. Compare Fenestra-base and combined Gyro clips using the same motion,
    exposure, focal length and encoding settings.
 
 The generated operational checklist is

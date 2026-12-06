@@ -237,7 +237,7 @@ def analyze(root: Path) -> dict[str, object]:
         raise ValueError("Proposed AF relocation ranges overlap or overflow")
 
     return {
-        "status": "BLOCKED_BY_RELOCATION_AND_MULTIWAY_HOOKS",
+        "status": "OVERLAP_MAP_REQUIRES_RELOCATION_AND_MULTIWAY_HOOKS",
         "stock_eg_sha256": sha(stock.eg),
         "fenestra_overlay": overlay,
         "fenestra_changed_bytes": len(changed),

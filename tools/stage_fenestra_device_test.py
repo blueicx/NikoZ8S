@@ -22,6 +22,7 @@ from fenestra_device_preflight import PreflightError, inspect, sha256_file
 
 STAGE1 = "1-base-04.16.p0"
 STAGE2 = "2-combined-04.16.g1"
+STAGE3 = "3-af-04.16.a1"
 RECOVERY = "recovery"
 
 
@@ -85,12 +86,15 @@ def stage(root: Path, output: Path) -> dict[str, object]:
 
     base_dir = output / STAGE1
     combined_dir = output / STAGE2
+    af_dir = output / STAGE3
     recovery_dir = output / RECOVERY
-    for directory in (base_dir, combined_dir, recovery_dir):
+    for directory in (base_dir, combined_dir, af_dir, recovery_dir):
         directory.mkdir(parents=True, exist_ok=True)
     (base_dir / "FENESTRA").mkdir()
     (combined_dir / "FENESTRA").mkdir()
     (combined_dir / "CUSTOM_SOUND").mkdir()
+    (af_dir / "FENESTRA").mkdir()
+    (af_dir / "CUSTOM_SOUND").mkdir()
 
     base_method = link_or_copy(
         Path(artifacts["fenestra_base"]["path"]),
@@ -99,6 +103,10 @@ def stage(root: Path, output: Path) -> dict[str, object]:
     combined_method = link_or_copy(
         Path(artifacts["combined"]["path"]),
         combined_dir / "Z_8_0416.bin",
+    )
+    af_method = link_or_copy(
+        Path(artifacts["combined_af"]["path"]),
+        af_dir / "Z_8_0416.bin",
     )
     recovery_methods = {
         "stock_c311": link_or_copy(
@@ -112,6 +120,7 @@ def stage(root: Path, output: Path) -> dict[str, object]:
     }
     (recovery_dir / "SAFE.FLAG").write_bytes(b"")
     wav = write_test_wav(combined_dir / "CUSTOM_SOUND" / "Z8TEST.WAV")
+    af_wav = write_test_wav(af_dir / "CUSTOM_SOUND" / "Z8TEST.WAV")
 
     record = {
         "status": "STAGED_OFFLINE_NOT_WRITTEN_TO_CARD",
@@ -132,6 +141,13 @@ def stage(root: Path, output: Path) -> dict[str, object]:
                 "activation_folder": str(combined_dir / "FENESTRA"),
                 "custom_sound_probe": wav,
                 "link_method": combined_method,
+            },
+            "af": {
+                "directory": str(af_dir),
+                "package": artifacts["combined_af"],
+                "activation_folder": str(af_dir / "FENESTRA"),
+                "custom_sound_probe": af_wav,
+                "link_method": af_method,
             },
         },
         "recovery": {
@@ -163,9 +179,11 @@ def stage(root: Path, output: Path) -> dict[str, object]:
         "`FENESTRA/` activation folder.\n"
         f"- `{STAGE2}/`: NikoZ8S 04.16.g1 combination, empty `FENESTRA/`, "
         "and `CUSTOM_SOUND/Z8TEST.WAV` neutral 48 kHz stereo s16le probe.\n"
+        f"- `{STAGE3}/`: NikoZ8S 04.16.a1 combination with relocated "
+        "single-point AF and the same neutral WAV probe.\n"
         f"- `{RECOVERY}/`: official C3.11/C3.12 inputs and `SAFE.FLAG`.\n\n"
         "Do not copy anything to a card until the separate device-write gate "
-        "is authorized. Never merge the two stage directories on one card.\n",
+        "is authorized. Never merge the stage directories on one card.\n",
         encoding="utf-8",
         newline="\n",
     )

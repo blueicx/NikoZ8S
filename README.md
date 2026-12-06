@@ -1,8 +1,8 @@
 # NikoZ8S
 
-NikoZ8S 是一个面向 Nikon Z8 的个人、离线、可复现固件研究项目。当前基线是
-官方 **Z8 C 3.12** 固件；研究重点是理解机内快门声音播放链，并为自然长度的
-自定义“喵喵喵”电子快门声建立可审查的补丁边界。
+NikoZ8S 是一个面向 Nikon Z8 的个人、离线、可复现固件研究项目。项目同时维护
+官方 C 3.12 的 Gyro-only 线，以及基于 C 3.11 的 Fenestra / 单点 AF / 卡内
+WAV / Gyro 综合线。猫叫音色的选择与嵌入已按用户要求暂停。
 
 > Nikon、Z8 及相关商标归其权利人所有。本项目与 Nikon 无隶属、赞助或背书关系。
 > 仓库不提供 Nikon 固件、解码后的完整组件、修改后固件或刷机工具。
@@ -13,9 +13,8 @@ NikoZ8S 是一个面向 Nikon Z8 的个人、离线、可复现固件研究项�
   上的独立 Gyro-only 实验包，以及官方 C 3.11 / 04.52 打包链上的组合候选。
   两条线的地址、包结构和验收证据不得混用。
 - 静态分析声音请求、消息分派、PCM 描述符和播放状态机。
-- 准备自然长度、48 kHz、双声道、s16le 的自定义快门声候选。
-- 根据释放模式与实际 CL/CH 连拍速度选择声音长度；高速 C 模式按可听闻
-  间隔限速，详见 [快门声策略](docs/shutter-audio-policy.md)。
+- 卡内 WAV 仍作为独立技术层维护，使用中性测试音验证格式、导入、缓存和
+  播放链；猫叫内容不进入当前范围。
 - 选择器已经生成 600 字节的候选 AArch64 实现，使用固件已有的绝对播放
   截止时间控制连拍节奏；固件输入、资源表和 15 个精确补丁窗口记录在
   [选择器接口](docs/selector-interface.md) 与
@@ -29,9 +28,9 @@ NikoZ8S 是一个面向 Nikon Z8 的个人、离线、可复现固件研究项�
   纯陀螺前端仍有明确差距，详见
   [Gyro e-VR 研究边界](docs/gyro-evr.md)。
 - YCX81 的 Fenestra r31 已作为独立的相机端上游组件接入本地离线构建流程；
-  Gyro 与卡内 WAV 已完成组合，单点 AF 因代码洞穴和文本分派冲突暂未并入，
-  详见 [Fenestra r31 组合说明](docs/fenestra-r31.md)。
-- 本地工具已升级为 `4.52V4`（目录仍沿用原始 `Z8_4.52V3功能打包工具`），
+  Gyro、卡内 WAV 与重定位单点 AF 已完成组合，详见
+  [Fenestra r31 组合说明](docs/fenestra-r31.md)。
+- 本地工具已升级为 `4.52V5`（目录仍沿用原始 `Z8_4.52V3功能打包工具`），
   并增加 YCX81 r31 路线。该路线固定打包 Fenestra
   全部相机端功能、四组 NFP、卡内 WAV 与 Gyro；QEMU 的设备模型、Wave5
   模型、虚拟卡和实验测试驱动仍留在电脑侧，不写进固件。
@@ -101,7 +100,7 @@ NikoZ8S 是一个面向 Nikon Z8 的个人、离线、可复现固件研究项�
   音色经用户试听判定不像猫叫，已保留为失败样本并从候选中移除；三套
   可溯源的真实猫叫试听候选和一条 1.91 秒自然长度参考已生成，并已整理成
   可连续播放、带频谱与哈希的本地审核包
-- 最终喵声音色：未批准；真实猫叫候选仍待用户试听选择
+- 最终喵声音色：按用户要求暂停，不再作为剩余任务
 - RAW 预拍组合：上游公开配方仍针对 C 3.11，C 3.12 合并被
   `blocked_by_upstream_base_mismatch` 阻止
 - Gyro e-VR（C 3.12）：独立 Gyro-only 候选已生成，完整包 SHA-256 为
@@ -109,20 +108,25 @@ NikoZ8S 是一个面向 Nikon Z8 的个人、离线、可复现固件研究项�
   原厂包版本与五个模块目录保持不变，只有 EG 的声明补丁窗口发生变化
 - Gyro e-VR（C 3.11）：三个独立增强矩阵候选以及一个包含四组上游功能、
   卡内 WAV 和单点 AF 的最大组合已生成并通过离线校验
-- Fenestra r31 组合：`04.16.g1` 候选已生成，包含 Fenestra 原生功能、
+- Fenestra r31 g1：`04.16.g1` 候选保留为无 AF 基线，包含 Fenestra 原生功能、
   四组 NFP、卡内 WAV 和重定位 Gyro；完整包 SHA-256 为
   `761c97a82f5ae8b0f008a584b95802cfbd58e3766961cf9ccf57dcf6d5777d71`
-- YCX81 打包入口：图形工具中的“YCX81 Fenestra r31”路线会检查
+- Fenestra r31 a1：`04.16.a1` 已加入 v36-lite 单点 AF；core 移到
+  `0x401da000`、arena 移到 `0x401dac00`，文本、system dispatch、
+  UI wait/poll 和 NFP Q3 均完成 bridge；完整包 SHA-256 为
+  `8594d09c710f33df956c1af7ca205c6d2dfa996c6f754e4b83b22c25aa33a3df`
+- YCX81 打包入口：图形工具中的 g1/a1 路线会检查
   `fenestra-z8` 与 `z8-qemu` 固定提交，调用离线构建器、独立验证器，
   写入来源记录并生成包含 sidecar 的 ZIP
 - Fenestra 实机预检：原厂 C3.11/C3.12、r31 底座、`04.16.g1` 组合包、
   验证报告和上游提交均已核对；两阶段测试、`SAFE.FLAG` 安全旁路、停止条件
   与原厂恢复方案已生成。没有访问、刷写或写入实体相机
-- Fenestra 单点 AF：未并入；当前 v36-lite 配方与 Fenestra 的代码洞穴及
-  文本分派窗口有 8,001 个实际阻塞字节；32 KiB 零填充尾部可容纳 core/arena，
-  但指向旧地址的入口、文本链目标及共享 hook continuation 仍需重接
+- Fenestra 单点 AF：`04.16.a1` 已实现静态/包级合并。当前执行
+  `27/27` 卡内 WAV ARM 集成、`13/13` staged I/O、33 个 AF hook、
+  三路文本、共享 continuation 和 Gyro Unicorn 校验；尚未完成整机
+  QEMU 与实体相机验收
 - Gyro 共同限制：同帧 H.265 传递与真机效果尚未验收
-- 本地 `4.52V4` 工具保留经典 04.52 路线的 Gyro 第 ⑦ 项；包含四组上游功能、卡内 WAV 和
+- 本地 `4.52V5` 工具保留经典 04.52 路线的 Gyro 第 ⑦ 项；包含四组上游功能、卡内 WAV 和
   单点 AF 的最大组合已通过确定性离线校验
 - 修改固件包：仓库内不提供；本地 C 3.12 Gyro-only 与 C 3.11 / 04.52
   组合离线候选已生成
@@ -145,11 +149,12 @@ python .\tools\audit_combined_loader.py `
   --upstream-profile 'D:\NIK\external\NikonFirmwarePatch\resources\precapture.json' `
   --json .\reports\c0312-combined-loader.json
 python .\tools\build_ycx81_profile.py --root 'D:\NIK' --check-only
+python .\tools\build_ycx81_af_profile.py --root 'D:\NIK' --check-only
 python .\tools\fenestra_device_preflight.py --root 'D:\NIK' --write
 python .\tools\analyze_fenestra_af_overlap.py --root 'D:\NIK' `
   --json .\reports\c0311-fenestra-af-conflicts.json
 python .\tools\stage_fenestra_device_test.py --root 'D:\NIK' `
-  --output 'D:\NIK\work\z8-fenestra-r31\device-staging-offline'
+  --output 'D:\NIK\work\z8-fenestra-r31\device-staging-a1-offline'
 ```
 
 校验器只读取用户提供的解码组件。它验证固件身份、空洞字节、入口分支、

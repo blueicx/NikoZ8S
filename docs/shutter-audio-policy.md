@@ -65,6 +65,9 @@ timing when capture frames arrive.
 
 ## Current status
 
+Cat-recording selection is paused at the user's request. The active firmware
+work retains only the technical card-WAV path and a neutral format probe.
+
 - C 3.12 mode callback, GUI records, low/high speed tables and stock shutter
   selector: statically asserted.
 - Continuous rates: taken from the firmware speed tables.

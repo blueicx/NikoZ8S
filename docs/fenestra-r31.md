@@ -25,6 +25,17 @@
   `78509beeb7c0bc27b45a131b2cc32209852b8f49abb49233e655e183fca98314`
 - Build ID：`0x6b10f7ba`
 
+包含重定位单点 AF 的当前候选：
+
+- 文件：
+  `D:/NIK/work/z8-fenestra-r31/output-niko-r31-af-cardwav-gyro-final-wrapper/Z_8_0416.bin`
+- 显示/内部身份：`C 4.16` / `04.16.a1`
+- 大小：99,099,821 字节
+- SHA-256：
+  `8594d09c710f33df956c1af7ca205c6d2dfa996c6f754e4b83b22c25aa33a3df`
+- 完整 sidecar ZIP SHA-256：
+  `5f682a8f71a956dffb74a8f7126687a296f7a24468c3a047cec29e6cfb4f644c`
+
 仓库内只保存校验报告
 [`c0311-fenestra-r31-gyro-cardwav.json`](../reports/c0311-fenestra-r31-gyro-cardwav.json)，
 不保存 Nikon 原厂固件、修改后的完整固件或 Fenestra 的预编译私有产物。
@@ -53,24 +64,32 @@ NikoZ8S 在这份底座上增加：
 
 ## 打包工具入口
 
-本地 `Z8_4.52V3功能打包工具/build_tool.pyw`（界面版本 `4.52V4`）已增加
-两条明确分开的路线：
+本地 `Z8_4.52V3功能打包工具/build_tool.pyw`（界面版本 `4.52V5`）已增加
+三条明确分开的路线：
 
 1. 经典 `04.52` 路线：四组 NFP、单点 AF、卡内 WAV 与 Gyro 可按现有规则组合；
 2. YCX81 Fenestra r31 路线：固定输出 `04.16.g1` 候选，自动包含 Fenestra
    r31、四组 NFP、Live Photo、FilmSim/HDF/颗粒、3D LUT、C64、持久化竖屏
    录像及直方图修复、原生 S&Q、只读 USB PTP、卡内 WAV 与 Gyro。
+3. YCX81 Fenestra r31 + AF 路线：输出 `04.16.a1`，在 g1 上重定位
+   v36-lite 单点 AF core/arena 并桥接共享 hook。
 
-YCX81 路线调用
-[`tools/build_ycx81_profile.py`](../tools/build_ycx81_profile.py)。该脚本先要求
-`fenestra-z8` 和 `z8-qemu` 都位于已审阅提交，再调用现有组合构建器与独立
-验证器，生成 `ycx81-integration.json`、`功能摘要.md` 和完整 sidecar ZIP。
-如果上游 HEAD 发生变化，脚本默认停止；审阅差异后可显式允许该次构建。
+YCX81 g1 路线调用
+[`tools/build_ycx81_profile.py`](../tools/build_ycx81_profile.py)，a1 路线调用
+[`tools/build_ycx81_af_profile.py`](../tools/build_ycx81_af_profile.py)。两个
+脚本都会先要求 `fenestra-z8` 和 `z8-qemu` 位于已审阅提交；a1 还要求
+South-Bridge AF 源目录位于已审阅提交。随后脚本调用离线组合构建器与独立
+验证器，生成 integration JSON、`功能摘要.md` 和完整 sidecar ZIP。如果上游
+HEAD 发生变化，脚本默认停止；审阅差异后可显式允许该次构建。
 
 可以在 PowerShell 中先检查环境：
 
 ```powershell
 python D:\NIK\NikoZ8S\tools\build_ycx81_profile.py `
+  --root D:\NIK `
+  --check-only
+
+python D:\NIK\NikoZ8S\tools\build_ycx81_af_profile.py `
   --root D:\NIK `
   --check-only
 ```
@@ -102,7 +121,7 @@ python D:\NIK\NikoZ8S\tools\fenestra_device_preflight.py `
 ```
 
 预检会核对原厂 C 3.11、原厂 C 3.12、Fenestra r31 黄金底座、
-`04.16.g1` 组合包、独立验证报告及两个上游提交。通过后在
+`04.16.g1` 回归包、`04.16.a1` AF 包、独立验证报告及三个上游提交。通过后在
 `work/z8-fenestra-r31/` 生成：
 
 - `DEVICE-TEST-PLAN.md`
@@ -112,28 +131,28 @@ python D:\NIK\NikoZ8S\tools\fenestra_device_preflight.py `
 脱敏的公开预检摘要见
 [`c0311-fenestra-device-preflight.json`](../reports/c0311-fenestra-device-preflight.json)。
 
-测试顺序固定为先验证未叠加的 Fenestra r31 底座，再验证卡内 WAV 与 Gyro
-组合包。方案包含原厂回退文件、`FX` 图像区域门槛、无卡/无目录/`SAFE.FLAG`
-三种安全旁路、H.265/S&Q/Live Photo/C64/竖屏/WAV/Gyro 冒烟项目、停止条件和
-证据字段。预检和生成方案都不访问相机、不写卡、不刷机；
+测试顺序固定为先验证未叠加的 Fenestra r31 底座，再验证 g1，最后验证
+a1 单点 AF。方案包含原厂回退文件、`FX` 图像区域门槛、无卡/无目录/
+`SAFE.FLAG` 三种安全旁路、H.265/S&Q/Live Photo/C64/竖屏/WAV/AF/Gyro
+冒烟项目、停止条件和证据字段。预检和生成方案都不访问相机、不写卡、不刷机；
 `device_write_authorized` 与 `camera_verified` 保持为 `false`。
 
-需要人工复制到存储卡前，可以先在本地生成两个互斥阶段目录：
+需要人工复制到存储卡前，可以先在本地生成三个互斥阶段目录和独立恢复目录：
 
 ```powershell
 python D:\NIK\NikoZ8S\tools\stage_fenestra_device_test.py `
   --root D:\NIK `
-  --output D:\NIK\work\z8-fenestra-r31\device-staging-offline
+  --output D:\NIK\work\z8-fenestra-r31\device-staging-a1-offline
 ```
 
 脚本使用硬链接（跨卷时回退为复制）组织 `04.16.p0` 底座、`04.16.g1`
-组合包、原厂 C3.11/C3.12 恢复文件和 `SAFE.FLAG`，并在组合阶段生成
-`CUSTOM_SOUND/Z8TEST.WAV`。该音是 0.10 秒、48 kHz、双声道、16-bit PCM
-的中性测试音，只验证格式与播放链，不是猫叫。脚本不枚举或写入任何相机或
-可移动卡。脱敏结果见
+回归包、`04.16.a1` 最终 AF 包、原厂 C3.11/C3.12 恢复文件和
+`SAFE.FLAG`，并在 g1/a1 阶段生成 `CUSTOM_SOUND/Z8TEST.WAV`。该音是
+0.10 秒、48 kHz、双声道、16-bit PCM 的中性测试音，只验证格式与播放链，
+不是猫叫。脚本不枚举或写入任何相机或可移动卡。脱敏结果见
 [`c0311-fenestra-device-stage.json`](../reports/c0311-fenestra-device-stage.json)。
 
-## 未并入单点 AF
+## 单点 AF 的重定位与合并
 
 现有 v36-lite 单点 AF 核和 arena 使用 `0x401a0000`、`0x401e4000` 等区域，
 其分派与文本跨度同 Fenestra 的大量菜单、Live Photo 和 S&Q 代码重叠。当前
@@ -143,9 +162,9 @@ python D:\NIK\NikoZ8S\tools\stage_fenestra_device_test.py `
 重定位点。
 
 `0x409d8000..0x409db000` 不是完整空区：其中已有 Fenestra 代码和运行时
-数据，不能整段占用。成品审计选出的候选是 `0x401da000..0x401e2000`，
-这是 Fenestra `ext_menu` bank 的 32 KiB 零填充尾部；没有 ADRP、分支或
-64 位绝对指针引用该区域。core 与 arena 合计 9,152 字节，空间足够。
+数据，不能整段占用。最终候选使用 `0x401da000..0x401e2000` 的 32 KiB
+零填充 `ext_menu` 尾部：core `0x401da000`、arena `0x401dac00`、三路
+文本分派器 `0x401dca00`。core/arena 合计 9,152 字节，空间足够。
 
 core/arena 之间没有交叉引用；它们各自整块平移到
 `0x401da000` / `0x401dac00` 时，内部 65/432 个 PC 相对引用的位移保持
@@ -163,8 +182,19 @@ python D:\NIK\NikoZ8S\tools\analyze_fenestra_af_overlap.py `
   --json D:\NIK\work\z8-fenestra-r31\af-fenestra-conflicts.json
 ```
 
-本组合因此继续明确不包含单点 AF。在完成重定位、多路文本与系统分派、
-UI continuation 和运行级测试前，不允许把 AF 层直接覆盖到 Fenestra 包上。
+`04.16.a1` 执行以下接线：
+
+- 29 个非共享 AF hook 改指重定位后的 core；
+- Fenestra system dispatch 保留外层，其原厂 continuation 调用点转向
+  AF system veneer；
+- Fenestra wait/poll 包装层保留，原生调用点转向 AF trampoline；
+- 卡内 WAV 自定义标签保持原路径，非自定义 ID 进入三路分派：
+  `0x0C40/0x0CB2` 到 AF，其余到 Fenestra `0x401EC470`；
+- NFP Q3 原址恢复给 AF，Q3 hook 迁至 `0x40F3D814`；
+- AF 消息 ID 从 `0x0C41` 重映射为 `0x0CB2`。
+
+包级通过不等于单点 AF 真机成功。实体相机仍需验证菜单、单点 AF 识别框、
+AF 小框共存、勾选刷新、重启持久化，以及 Fenestra/Q3 功能没有回归。
 
 ## 验证
 
@@ -178,6 +208,9 @@ UI continuation 和运行级测试前，不允许把 AF 层直接覆盖到 Fenes
   NaN/Inf/幅度回退和尾调用测试。
 - 原卡内 WAV ARM 集成测试 `27/27`、staged I/O 回归 `13/13` 通过。
 - 两次独立构建逐字节一致。
+- `04.16.a1` 另通过 33 个 AF hook 目标、三路文本 Unicorn 参数保持、
+  Fenestra continuation、Q3、卡内 WAV 链、五模块回读、CRC 与 Gyro 检查；
+  两组卡内 WAV 测试在最终目录再次执行并通过。
 
 ## 证据边界
 
@@ -187,5 +220,6 @@ S&Q/实况照片/防抖在真机稳定。必须先验证 Fenestra r31 底座，�
 Gyro 和卡内 WAV 的交互。
 
 `fenestra-z8` 的相机端适配采用 CC BY-NC-SA 4.0 并附摄影用途许可；
-NikoZ8S 原创部分采用 GPL-3.0-only。两种许可证不自动合并。当前做法是
-在本地作为独立上游组件调用，保留各自许可证、署名和变更记录。
+South-Bridge AF 配方采用 GPL-3.0；NikoZ8S 原创部分采用 GPL-3.0-only。
+不同许可证不自动合并。当前做法是在本地作为独立上游组件调用，保留各自
+许可证、署名和变更记录。

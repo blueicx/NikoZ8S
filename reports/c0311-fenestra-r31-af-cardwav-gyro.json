@@ -1,0 +1,291 @@
+{
+  "status": "STATIC_AND_PACKAGE_CHECKS_PASS",
+  "classification": "C311_FENESTRA_R31_RELOCATED_AF_CARDWAV_GYRO_PACKAGE_PASS_RUNTIME_AND_CAMERA_UNPROVEN",
+  "stock_package_sha256": "d67413c2ede6b9ce8887175f20700bd9fbad2a973a4820968c45503d15d80d96",
+  "candidate_package_sha256": "8594d09c710f33df956c1af7ca205c6d2dfa996c6f754e4b83b22c25aa33a3df",
+  "candidate_package_bytes": 99099821,
+  "candidate_eg_sha256": "e6dd6ae297a578072a7410c3c0cf5f323e8be1d0369c2140a806e4970c674ec8",
+  "candidate_eg_bytes": 81856415,
+  "identity": "04.16.a1",
+  "fenestra": {
+    "profile_id": "z8-c311-v71r7-nofenestra",
+    "feature_id": "live-filmsim-nofenestra",
+    "version": "v71.7-r31",
+    "includes_relocated_nfp_v051": true,
+    "fenestra_free": true,
+    "build_id": "0xed613688",
+    "overlay_file": "nofenestra_overlay.zlib",
+    "overlay_sha256": "c70cc1020902093e742aa4eaf40a891b6a3b715e720cc88acdc74ae245b7ee1b",
+    "span_count": 3359,
+    "total_patch_bytes": 3077612,
+    "fenestra_files": {}
+  },
+  "fenestra_contract": {
+    "status": "PASS",
+    "profile_id": "z8-c311-v71r7-nofenestra",
+    "variant": "live-filmsim-nofenestra",
+    "fenestra_free": true,
+    "fenestra_signatures": 0,
+    "nf_ptp_ro_hooks": 3,
+    "loader_end": "0x40c00000",
+    "pool6_slot_size": "0x1c2000",
+    "relocated_clow_ptr": "0x40af1040",
+    "playback_fit_target": "0x4019ffc0",
+    "build_id": "0xed613688",
+    "xm6_elf0_phnum": 16,
+    "fenestra_files": 0
+  },
+  "af_merge": {
+    "status": "FENESTRA_R31_AF_RELOCATED",
+    "stock_eg_sha256": "f85e0138e2f5e660ece8560de62e0d12cb795e0e14983e50f20b61dce906c46c",
+    "input_fenestra_eg_sha256": "4e100e40739f1d76b58fe1908596b973015a1d420e8e224ac243f5b6f93e9592",
+    "output_eg_sha256": "9f2a7562ab4fea72fccd4b9d9092d9e7cc1a3b8fa54f62d8790d0dca80ab3724",
+    "af_data_dir": "D:\\NIK\\external\\z8-single-point-subject-detection\\data",
+    "core": {
+      "old": "0x401a0000",
+      "new": "0x401da000",
+      "bytes": 1552,
+      "internal_relative_references_preserved": true
+    },
+    "arena": {
+      "old": "0x401e4000",
+      "new": "0x401dac00",
+      "bytes": 7600,
+      "internal_relative_references_preserved": true
+    },
+    "text_dispatcher": {
+      "va": "0x401dca00",
+      "af_ids": [
+        "0x0c40",
+        "0x0cb2"
+      ],
+      "af_target": "0x401da040",
+      "fallback": "0x401ec470"
+    },
+    "shared_hooks_preserved": [
+      "0x4032e130",
+      "0x40618b84",
+      "0x40618be0",
+      "0x40d60ec8"
+    ],
+    "shared_continuations": {
+      "0x401ec698": "0x401da0cc",
+      "0x40196d50": "0x401da0dc",
+      "0x40196750": "0x401da0d0"
+    },
+    "nfp_q3": {
+      "site": "0x40f3d814",
+      "stub": "0x40951510",
+      "return_site": "0x40951534",
+      "return_target": "0x40f3d818"
+    },
+    "message_id": {
+      "old": "0xc41",
+      "new": "0xcb2",
+      "compare_va": "0x401da4d8",
+      "table_entries": 1
+    },
+    "touched_bytes": 45274,
+    "embedded_address_retargets": [],
+    "crc16": "PASS",
+    "camera_verified": false,
+    "full_qemu": false,
+    "single_point_af_included": true
+  },
+  "af_hooks": [
+    {
+      "site": "0x403db694",
+      "target": "0x401da000"
+    },
+    {
+      "site": "0x4032e130",
+      "mode": "card-text-chain"
+    },
+    {
+      "site": "0x40d60ec8",
+      "mode": "fenestra-chain"
+    },
+    {
+      "site": "0x403af53c",
+      "target": "0x401da0c8"
+    },
+    {
+      "site": "0x403fe284",
+      "target": "0x401da0dc"
+    },
+    {
+      "site": "0x403fe2dc",
+      "target": "0x401da0d0"
+    },
+    {
+      "site": "0x40401264",
+      "target": "0x401da0dc"
+    },
+    {
+      "site": "0x404012b0",
+      "target": "0x401da0d0"
+    },
+    {
+      "site": "0x40507274",
+      "target": "0x401da0dc"
+    },
+    {
+      "site": "0x405072b8",
+      "target": "0x401da0d0"
+    },
+    {
+      "site": "0x40616888",
+      "target": "0x401da0dc"
+    },
+    {
+      "site": "0x4061694c",
+      "target": "0x401da0d0"
+    },
+    {
+      "site": "0x40618b84",
+      "mode": "fenestra-chain"
+    },
+    {
+      "site": "0x40618be0",
+      "mode": "fenestra-chain"
+    },
+    {
+      "site": "0x402ede28",
+      "target": "0x401da0e8"
+    },
+    {
+      "site": "0x402ede44",
+      "target": "0x401da100"
+    },
+    {
+      "site": "0x402ee174",
+      "target": "0x401da0e8"
+    },
+    {
+      "site": "0x402ee190",
+      "target": "0x401da100"
+    },
+    {
+      "site": "0x402ee28c",
+      "target": "0x401da0e8"
+    },
+    {
+      "site": "0x402ee2a8",
+      "target": "0x401da100"
+    },
+    {
+      "site": "0x402ef13c",
+      "target": "0x401da0e8"
+    },
+    {
+      "site": "0x402ef158",
+      "target": "0x401da100"
+    },
+    {
+      "site": "0x402ef284",
+      "target": "0x401da0e8"
+    },
+    {
+      "site": "0x402ef2a0",
+      "target": "0x401da100"
+    },
+    {
+      "site": "0x402ef3e0",
+      "target": "0x401da0e8"
+    },
+    {
+      "site": "0x402ef3fc",
+      "target": "0x401da100"
+    },
+    {
+      "site": "0x402ef598",
+      "target": "0x401da0e8"
+    },
+    {
+      "site": "0x402ef5b4",
+      "target": "0x401da100"
+    },
+    {
+      "site": "0x402ef7e4",
+      "target": "0x401da0e8"
+    },
+    {
+      "site": "0x402ef800",
+      "target": "0x401da100"
+    },
+    {
+      "site": "0x402ef8a0",
+      "target": "0x401da0e8"
+    },
+    {
+      "site": "0x402ef8bc",
+      "target": "0x401da100"
+    },
+    {
+      "site": "0x402eeb38",
+      "target": "0x401da110"
+    }
+  ],
+  "af_core_relocated": "0x401da000",
+  "af_arena_relocated": "0x401dac00",
+  "text_dispatch": {
+    "status": "PASS",
+    "af_ids": [
+      "0x0c40",
+      "0x0cb2"
+    ],
+    "fallback": "0x401ec470",
+    "arguments_preserved": true
+  },
+  "card_text_chain": {
+    "status": "PASS",
+    "custom_target": "mark2_picker_label",
+    "fallback_target": "0x401dca00",
+    "arguments_preserved": true
+  },
+  "card_wav_patch_count": 28,
+  "card_wav_patches_match": true,
+  "gyro_call_site": "0x40e81818",
+  "gyro_cave": "0x409d9000",
+  "gyro_emulation": {
+    "status": "PASS",
+    "input_matrix": [
+      1.0,
+      0.0,
+      8.0,
+      0.0,
+      1.0,
+      -4.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "output_matrix": [
+      1.0,
+      0.0,
+      9.0,
+      0.0,
+      1.0,
+      -4.5,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "identity_matrix_unchanged": true,
+    "invalid_descriptors_unchanged": true,
+    "guard_boundary_accepted": true,
+    "tail_call_delegates_to_stock_writer": true,
+    "descriptor_guard": {
+      "finite_only": true,
+      "maximum_absolute_input": 64.0
+    },
+    "fresh_descriptor_results_are_repeatable": true,
+    "general_affine_scaling": true,
+    "arguments_preserved": true
+  },
+  "package_readback": "PASS",
+  "crc16": "PASS",
+  "camera_verified": false,
+  "full_qemu": false,
+  "same_frame_h265_link_proven": false
+}

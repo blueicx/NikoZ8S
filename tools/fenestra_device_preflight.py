@@ -18,7 +18,9 @@ from pathlib import Path
 
 FENESTRA_COMMIT = "a2bd99b4fb63e370a127e4b5fc690d20d4239420"
 QEMU_COMMIT = "34f6977ecfac3ceb642caff4dc927b695c2854a5"
+AF_COMMIT = "b1abf5553aa2d175ad3d76609f8cd19e3aa5c63b"
 COMBINED_IDENTITY = "04.16.g1"
+AF_IDENTITY = "04.16.a1"
 
 
 @dataclass(frozen=True)
@@ -58,6 +60,13 @@ ARTIFACTS = (
         "Fenestra r31 with card-WAV and Gyro",
         99_099_821,
         "761c97a82f5ae8b0f008a584b95802cfbd58e3766961cf9ccf57dcf6d5777d71",
+    ),
+    ArtifactSpec(
+        "combined_af",
+        "work/z8-fenestra-r31/output-niko-r31-af-cardwav-gyro-final-wrapper/Z_8_0416.bin",
+        "Fenestra r31 with relocated AF, card-WAV and Gyro",
+        99_099_821,
+        "8594d09c710f33df956c1af7ca205c6d2dfa996c6f754e4b83b22c25aa33a3df",
     ),
 )
 
@@ -132,12 +141,19 @@ def inspect(root: Path) -> dict[str, object]:
         root
         / "work/z8-fenestra-r31/output-niko-r31-ycx81-profile-final-v2"
     )
+    af_dir = (
+        root
+        / "work/z8-fenestra-r31/output-niko-r31-af-cardwav-gyro-final-wrapper"
+    )
     base_dir = root / "work/z8-fenestra-r31/from-stock"
 
     base_manifest = load_json(base_dir / "manifest.json")
     combined_manifest = load_json(combined_dir / "manifest.json")
     verification = load_json(combined_dir / "verification.json")
     integration = load_json(combined_dir / "ycx81-integration.json")
+    af_manifest = load_json(af_dir / "manifest.json")
+    af_verification = load_json(af_dir / "verification.json")
+    af_integration = load_json(af_dir / "ycx81-af-integration.json")
 
     if base_manifest.get("output_sha256") != ARTIFACTS[2].expected_sha256:
         raise PreflightError("Fenestra base manifest does not match the golden hash")
@@ -153,22 +169,38 @@ def inspect(root: Path) -> dict[str, object]:
         raise PreflightError("Verification report incorrectly claims camera validation")
     if integration.get("full_qemu") is not False:
         raise PreflightError("Integration report incorrectly claims full QEMU validation")
+    if af_manifest.get("identity") != AF_IDENTITY:
+        raise PreflightError(f"AF manifest identity is not {AF_IDENTITY}")
+    if af_manifest.get("output_sha256") != ARTIFACTS[4].expected_sha256:
+        raise PreflightError("AF manifest does not match the candidate package")
+    if af_verification.get("status") != "STATIC_AND_PACKAGE_CHECKS_PASS":
+        raise PreflightError("AF candidate verification did not pass")
+    if af_integration.get("card_wav_validation", {}).get("arm_tests") != 27:
+        raise PreflightError("AF card-WAV ARM integration receipt is missing")
+    if af_integration.get("card_wav_validation", {}).get("staged_tests") != 13:
+        raise PreflightError("AF card-WAV staged regression receipt is missing")
 
     fenestra_repo = root / "external/fenestra-z8"
     qemu_repo = root / "external/YCX81-z8-qemu"
+    af_repo = root / "external/z8-single-point-subject-detection"
     fenestra_head = git_value(fenestra_repo, "rev-parse", "HEAD")
     qemu_head = git_value(qemu_repo, "rev-parse", "HEAD")
+    af_head = git_value(af_repo, "rev-parse", "HEAD")
     fenestra_dirty = bool(git_value(fenestra_repo, "status", "--porcelain"))
     qemu_dirty = bool(git_value(qemu_repo, "status", "--porcelain"))
+    af_dirty = bool(git_value(af_repo, "status", "--porcelain"))
     if fenestra_head != FENESTRA_COMMIT or fenestra_dirty:
         raise PreflightError("Fenestra source is not the clean reviewed commit")
     if qemu_head != QEMU_COMMIT or qemu_dirty:
         raise PreflightError("YCX81/z8-qemu source is not the clean reviewed commit")
+    if af_head != AF_COMMIT or af_dirty:
+        raise PreflightError("single-point AF source is not the clean reviewed commit")
 
     return {
         "status": "OFFLINE_DEVICE_TEST_PLAN_READY",
         "root": str(root),
         "identity": COMBINED_IDENTITY,
+        "af_identity": AF_IDENTITY,
         "artifacts": artifacts,
         "upstreams": {
             "fenestra-z8": {
@@ -182,6 +214,11 @@ def inspect(root: Path) -> dict[str, object]:
                 "role": "host-side verification only",
                 "packaged_into_firmware": False,
             },
+            "South-Bridge/z8-single-point-subject-detection": {
+                "head": af_head,
+                "dirty": af_dirty,
+                "role": "relocated camera-side single-point AF recipe",
+            },
         },
         "verification": {
             "status": verification["status"],
@@ -191,6 +228,14 @@ def inspect(root: Path) -> dict[str, object]:
             "same_frame_h265_link_proven": verification.get(
                 "same_frame_h265_link_proven", False
             ),
+        },
+        "af_verification": {
+            "status": af_verification["status"],
+            "candidate_package_sha256": af_verification["candidate_package_sha256"],
+            "card_wav_arm_tests": af_integration["card_wav_validation"]["arm_tests"],
+            "card_wav_staged_tests": af_integration["card_wav_validation"]["staged_tests"],
+            "camera_verified": False,
+            "full_qemu": False,
         },
         "device_write_authorized": False,
         "device_write_performed": False,
@@ -205,7 +250,8 @@ def render_plan(report: dict[str, object]) -> str:
     stock312 = _require_mapping(artifacts["stock_c312"], "stock_c312")
     base = _require_mapping(artifacts["fenestra_base"], "fenestra_base")
     combined = _require_mapping(artifacts["combined"], "combined")
-    return f"""# Nikon Z8 Fenestra r31 与 04.16.g1 实机测试、停止与恢复方案
+    combined_af = _require_mapping(artifacts["combined_af"], "combined_af")
+    return f"""# Nikon Z8 Fenestra r31、04.16.g1 与 04.16.a1 实机测试、停止与恢复方案
 
 状态：离线预检通过；尚未连接、写入或刷入任何相机。此文件不是设备写入授权。
 
@@ -216,7 +262,8 @@ def render_plan(report: dict[str, object]) -> str:
 | 原厂 C 3.11 恢复输入 | `{stock311['path']}` | {stock311['bytes']} | `{stock311['sha256']}` |
 | 原厂 C 3.12 恢复输入 | `{stock312['path']}` | {stock312['bytes']} | `{stock312['sha256']}` |
 | 第一阶段底座 `04.16.p0` | `{base['path']}` | {base['bytes']} | `{base['sha256']}` |
-| 第二阶段组合 `{COMBINED_IDENTITY}` | `{combined['path']}` | {combined['bytes']} | `{combined['sha256']}` |
+| 第二阶段 g1 回归 `{COMBINED_IDENTITY}` | `{combined['path']}` | {combined['bytes']} | `{combined['sha256']}` |
+| 第三阶段 a1 最终 `04.16.a1` | `{combined_af['path']}` | {combined_af['bytes']} | `{combined_af['sha256']}` |
 
 组合包的静态/包级验证状态为 `STATIC_AND_PACKAGE_CHECKS_PASS`，但
 `camera_verified=false`、`full_qemu=false`，同帧 H.265 传递仍未证明。
@@ -232,8 +279,8 @@ def render_plan(report: dict[str, object]) -> str:
    原厂包前恢复 FX；自定义裁切比例留在卡内，不能让恢复阶段继续生效。
 5. 根目录或 `FENESTRA/` 下准备空文件 `SAFE.FLAG`。扩展在安全旁路中
    0 字节休眠，C64 与 USB PTP 返回原厂路径。
-6. 本阶段不要在卡上放未批准的猫叫样本。先用原厂 A–E 快门声完成底座和
-   组合包启动验收，再测试自定义 WAV。
+6. 本阶段不要在卡上放猫叫或其他音色候选。先用原厂 A–E 快门声完成底座和
+   组合包启动验收，再测试中性 WAV 格式探针。
 
 ## 第一阶段：只验证 YCX81 r31 底座
 
@@ -260,7 +307,7 @@ def render_plan(report: dict[str, object]) -> str:
 
 底座任一项失败即停止，不进入第二阶段。
 
-## 第二阶段：验证 `{COMBINED_IDENTITY}`
+## 第二阶段：验证 g1 `{COMBINED_IDENTITY}`
 
 1. 删除测试卡上的底座升级文件，确认 `FENESTRA/` 与所需 `SAFE.FLAG` 状态。
 2. 将 `{combined['path']}` 放入测试卡根目录并按原厂步骤更新。
@@ -272,7 +319,7 @@ def render_plan(report: dict[str, object]) -> str:
    - 先放一个已校验的 48 kHz、双声道、16-bit PCM 测试 WAV，时长不超过 1.5 秒；
    - 确认菜单出现自定义文件，外层类型显示 `CUS`；
    - 验证单拍、CL 低速连拍、CH 高速连拍和停止后恢复原厂 A–E；
-   - 技术链通过后再测试自然长度猫叫候选，主观音色另行批准。
+   - 猫叫或其他自定义音色候选不在本次测试范围内。
 6. Gyro A/B：
    - 使用底座阶段和组合包阶段的同一 FX 16:9 H.265 4K 30p 设置；
    - 固定焦距、曝光、白平衡和运动轨迹；
@@ -280,6 +327,21 @@ def render_plan(report: dict[str, object]) -> str:
    - 逐帧检查边缘、中心目标、AF 框、丢帧、停止和发热。
 7. 最后做 24p、60p、120p、长焦和一个 N-RAW 场景；只有 4K 30p 对照通过后
    才扩大范围。
+
+## 第三阶段：验证 a1 `04.16.a1`
+
+1. 删除测试卡上的 g1 升级文件，将 `{combined_af['path']}` 放入根目录更新。
+2. 更新后删除升级 `.bin`。确认固件版本仍显示 `C 4.16`，内部候选身份为
+   `04.16.a1`。
+3. 重复冷启动、A–E 快门声、照片、H.265 和 S&Q 冒烟。
+4. 进入照片拍摄菜单 **A「对焦」→「a 活动拍摄对象侦测选项」**，确认单点
+   模式可勾选、勾选后立即刷新、重启后保留。
+5. 切到单点 AF，确认原生 AF 小框与拍摄对象识别框同时存在；移出主体后
+   识别框应消失，AF 小框保留。
+6. 回归 Fenestra 功能：Live Photo、3D LUT、C64、竖屏录像、S&Q 和
+   USB PTP；任何菜单文字错乱、卡内 WAV 标签丢失或 Q3 视频相关异常都停止。
+7. 对比 g1 与 a1 的同场景 H.265 录像，确认 AF/Q3 合并没有引入停止、
+   绿帧、冻结、裁切或明显帧率回归。
 
 ## 必须立即停止的条件
 
@@ -310,7 +372,7 @@ def render_plan(report: dict[str, object]) -> str:
   "date_time": null,
   "operator": null,
   "camera_model": "Nikon Z8",
-  "stage": "base|combined",
+  "stage": "base|g1|a1",
   "installed_version_page": null,
   "package_sha256": null,
   "card": "A|B",
@@ -340,7 +402,8 @@ def evidence_template(report: dict[str, object]) -> dict[str, object]:
         "package_sha256": None,
         "expected_packages": {
             "base": artifacts["fenestra_base"]["sha256"],
-            "combined": artifacts["combined"]["sha256"],
+            "g1": artifacts["combined"]["sha256"],
+            "a1": artifacts["combined_af"]["sha256"],
         },
         "card": None,
         "image_area_before_test": None,

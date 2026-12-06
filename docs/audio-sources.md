@@ -65,6 +65,10 @@ sample comes from one real cat. Review files remain outside the firmware
 image. A family must pass explicit human listening review before generated
 PCM is allowed into the custom PCM bank.
 
+Current project decision: cat-recording selection and integration are paused
+at the user's request. The review artifacts remain only as provenance; no cat
+audio is embedded in `04.16.a1`.
+
 ## Listening-review bundle
 
 The three complete five-tier families and the 1.91 s natural reference are
