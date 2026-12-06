@@ -121,6 +121,10 @@ WAV / Gyro 综合线。猫叫音色的选择与嵌入已按用户要求暂停。
 - Fenestra 实机预检：原厂 C3.11/C3.12、r31 底座、`04.16.g1` 组合包、
   验证报告和上游提交均已核对；两阶段测试、`SAFE.FLAG` 安全旁路、停止条件
   与原厂恢复方案已生成。没有访问、刷写或写入实体相机
+- Z8 项目兼并复查：已核对 NijiN、Fenestra 插件分支、Negative Auto、
+  GoldJohnKing、Rust builder、Nikon-Pill 与 QEMU 项目。当前 a1 没有可直接
+  无冲突叠加的新项目；动态区域 AF S/M/L 是可静态移植的首选候选，详见
+  [项目兼并矩阵](docs/z8-project-survey-2026-12-07.md)
 - Fenestra 单点 AF：`04.16.a1` 已实现静态/包级合并。当前执行
   `27/27` 卡内 WAV ARM 集成、`13/13` staged I/O、33 个 AF hook、
   三路文本、共享 continuation 和 Gyro Unicorn 校验；尚未完成整机

@@ -33,3 +33,17 @@ ownership, or authorship of unrelated work.
 - If code is copied or adapted from an external project in the future, the
   source commit, original notice and applicable license will be recorded next
   to that code.
+
+## Additional projects reviewed
+
+The following authors were reviewed for the 2026-12-07 merger survey but no
+code has been imported from them in this repository:
+
+| Author or project | Reviewed work |
+|---|---|
+| [@A2Sumie](https://github.com/A2Sumie) | NijiN alternative Z8 C3.11 toolchain |
+| [@Ackermancxy](https://github.com/Ackermancxy) | Negative Auto Fenestra module |
+| [@GoldJohnKing](https://github.com/GoldJohnKing) | NikonFirmwarePatch fork with orientation, WAV and AF additions |
+| [@PIPA12344](https://github.com/PIPA12344) | Fenestra Z8 WLM source, NFP Log/WAV fork and standalone card-WAV work |
+| [@xyl-g](https://github.com/xyl-g) | Nikon-Pill native desktop builder |
+| [@icxnc1](https://github.com/icxnc1) | Rust builder and Night RAW/HDR research |
