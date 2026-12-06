@@ -8,14 +8,16 @@
     "base": {
       "identity": "04.16.p0",
       "package_sha256": "f3805d446033e5410eb499588ac8458c433aa52f6d2c2101512173ede89ac3f5",
-      "activation_folder": "FENESTRA/"
+      "activation_folder": "FENESTRA.activate-later/",
+      "first_boot_mode": "no FENESTRA; card extension dormant"
     },
     "combined": {
       "identity": "04.16.g1",
       "package_sha256": "761c97a82f5ae8b0f008a584b95802cfbd58e3766961cf9ccf57dcf6d5777d71",
-      "activation_folder": "FENESTRA/",
+      "activation_folder": "FENESTRA.activate-later/",
+      "first_boot_mode": "no FENESTRA or CUSTOM_SOUND",
       "custom_sound_probe": {
-        "file": "CUSTOM_SOUND/Z8TEST.WAV",
+        "file": "CUSTOM_SOUND.activate-later/Z8TEST.WAV",
         "sample_rate_hz": 48000,
         "channels": 2,
         "bits_per_sample": 16,
@@ -27,15 +29,29 @@
     "af": {
       "identity": "04.16.a1",
       "package_sha256": "8594d09c710f33df956c1af7ca205c6d2dfa996c6f754e4b83b22c25aa33a3df",
-      "activation_folder": "FENESTRA/",
+      "activation_folder": "FENESTRA.activate-later/",
+      "first_boot_mode": "no FENESTRA or CUSTOM_SOUND",
       "single_point_af": true,
-      "neutral_sound_probe": "CUSTOM_SOUND/Z8TEST.WAV"
+      "neutral_sound_probe": "CUSTOM_SOUND.activate-later/Z8TEST.WAV"
     }
   },
   "recovery": {
-    "stock_c311_sha256": "d67413c2ede6b9ce8887175f20700bd9fbad2a973a4820968c45503d15d80d96",
-    "stock_c312_sha256": "d662dd9dd5da937cb418162c238065e918dcefafd47b47537c3f934d39e83037",
-    "safe_flag_included": true
+    "stock_c311": {
+      "directory": "recovery-c311/",
+      "sha256": "d67413c2ede6b9ce8887175f20700bd9fbad2a973a4820968c45503d15d80d96",
+      "firmware_files_in_root": 1
+    },
+    "stock_c312": {
+      "directory": "recovery-c312/",
+      "sha256": "d662dd9dd5da937cb418162c238065e918dcefafd47b47537c3f934d39e83037",
+      "firmware_files_in_root": 1
+    },
+    "safe_probe": {
+      "directory": "safe-probe/",
+      "safe_flag_included": true,
+      "firmware_files_in_root": 0
+    }
   },
-  "device_action_gate": "explicit separate authorization required"
+  "device_action_gate": "explicit separate authorization required",
+  "first_boot_safety_rule": "activate FENESTRA and CUSTOM_SOUND only after the bare image boots twice"
 }

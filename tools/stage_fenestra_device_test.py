@@ -23,7 +23,9 @@ from fenestra_device_preflight import PreflightError, inspect, sha256_file
 STAGE1 = "1-base-04.16.p0"
 STAGE2 = "2-combined-04.16.g1"
 STAGE3 = "3-af-04.16.a1"
-RECOVERY = "recovery"
+RECOVERY_C311 = "recovery-c311"
+RECOVERY_C312 = "recovery-c312"
+SAFE_PROBE = "safe-probe"
 
 
 def link_or_copy(source: Path, destination: Path) -> str:
@@ -87,14 +89,26 @@ def stage(root: Path, output: Path) -> dict[str, object]:
     base_dir = output / STAGE1
     combined_dir = output / STAGE2
     af_dir = output / STAGE3
-    recovery_dir = output / RECOVERY
-    for directory in (base_dir, combined_dir, af_dir, recovery_dir):
+    recovery311_dir = output / RECOVERY_C311
+    recovery312_dir = output / RECOVERY_C312
+    safe_probe_dir = output / SAFE_PROBE
+    for directory in (
+        base_dir,
+        combined_dir,
+        af_dir,
+        recovery311_dir,
+        recovery312_dir,
+        safe_probe_dir,
+    ):
         directory.mkdir(parents=True, exist_ok=True)
-    (base_dir / "FENESTRA").mkdir()
-    (combined_dir / "FENESTRA").mkdir()
-    (combined_dir / "CUSTOM_SOUND").mkdir()
-    (af_dir / "FENESTRA").mkdir()
-    (af_dir / "CUSTOM_SOUND").mkdir()
+    # Keep activation content out of the exact names the camera reads. The
+    # first boot after an update must test the firmware image before any
+    # card-configured extension is enabled.
+    (base_dir / "FENESTRA.activate-later").mkdir()
+    (combined_dir / "FENESTRA.activate-later").mkdir()
+    (combined_dir / "CUSTOM_SOUND.activate-later").mkdir()
+    (af_dir / "FENESTRA.activate-later").mkdir()
+    (af_dir / "CUSTOM_SOUND.activate-later").mkdir()
 
     base_method = link_or_copy(
         Path(artifacts["fenestra_base"]["path"]),
@@ -111,16 +125,20 @@ def stage(root: Path, output: Path) -> dict[str, object]:
     recovery_methods = {
         "stock_c311": link_or_copy(
             Path(artifacts["stock_c311"]["path"]),
-            recovery_dir / "Z_8_0311.bin",
+            recovery311_dir / "Z_8_0311.bin",
         ),
         "stock_c312": link_or_copy(
             Path(artifacts["stock_c312"]["path"]),
-            recovery_dir / "Z_8_0312.bin",
+            recovery312_dir / "Z_8_0312.bin",
         ),
     }
-    (recovery_dir / "SAFE.FLAG").write_bytes(b"")
-    wav = write_test_wav(combined_dir / "CUSTOM_SOUND" / "Z8TEST.WAV")
-    af_wav = write_test_wav(af_dir / "CUSTOM_SOUND" / "Z8TEST.WAV")
+    (safe_probe_dir / "SAFE.FLAG").write_bytes(b"")
+    wav = write_test_wav(
+        combined_dir / "CUSTOM_SOUND.activate-later" / "Z8TEST.WAV"
+    )
+    af_wav = write_test_wav(
+        af_dir / "CUSTOM_SOUND.activate-later" / "Z8TEST.WAV"
+    )
 
     record = {
         "status": "STAGED_OFFLINE_NOT_WRITTEN_TO_CARD",
@@ -132,29 +150,47 @@ def stage(root: Path, output: Path) -> dict[str, object]:
             "base": {
                 "directory": str(base_dir),
                 "package": artifacts["fenestra_base"],
-                "activation_folder": str(base_dir / "FENESTRA"),
+                "activation_folder": str(base_dir / "FENESTRA.activate-later"),
+                "first_boot_mode": "no FENESTRA; card extension dormant",
                 "link_method": base_method,
             },
             "combined": {
                 "directory": str(combined_dir),
                 "package": artifacts["combined"],
-                "activation_folder": str(combined_dir / "FENESTRA"),
+                "activation_folder": str(
+                    combined_dir / "FENESTRA.activate-later"
+                ),
+                "first_boot_mode": "no FENESTRA or CUSTOM_SOUND",
                 "custom_sound_probe": wav,
                 "link_method": combined_method,
             },
             "af": {
                 "directory": str(af_dir),
                 "package": artifacts["combined_af"],
-                "activation_folder": str(af_dir / "FENESTRA"),
+                "activation_folder": str(af_dir / "FENESTRA.activate-later"),
+                "first_boot_mode": "no FENESTRA or CUSTOM_SOUND",
                 "custom_sound_probe": af_wav,
                 "link_method": af_method,
             },
         },
         "recovery": {
-            "directory": str(recovery_dir),
-            "stock_c311": artifacts["stock_c311"],
-            "stock_c312": artifacts["stock_c312"],
-            "safe_flag": str(recovery_dir / "SAFE.FLAG"),
+            "stock_c311": {
+                "directory": str(recovery311_dir),
+                "package": artifacts["stock_c311"],
+                "firmware_files_in_root": 1,
+                "link_method": recovery_methods["stock_c311"],
+            },
+            "stock_c312": {
+                "directory": str(recovery312_dir),
+                "package": artifacts["stock_c312"],
+                "firmware_files_in_root": 1,
+                "link_method": recovery_methods["stock_c312"],
+            },
+            "safe_probe": {
+                "directory": str(safe_probe_dir),
+                "safe_flag": str(safe_probe_dir / "SAFE.FLAG"),
+                "firmware_files_in_root": 0,
+            },
             "link_methods": recovery_methods,
         },
         "before_any_device_action": [
@@ -175,15 +211,25 @@ def stage(root: Path, output: Path) -> dict[str, object]:
         "# Fenestra staged device test\n\n"
         "This directory tree was generated offline. No camera or removable card "
         "was accessed.\n\n"
-        f"- `{STAGE1}/`: untouched Fenestra 04.16.p0 base and empty "
-        "`FENESTRA/` activation folder.\n"
-        f"- `{STAGE2}/`: NikoZ8S 04.16.g1 combination, empty `FENESTRA/`, "
-        "and `CUSTOM_SOUND/Z8TEST.WAV` neutral 48 kHz stereo s16le probe.\n"
+        f"- `{STAGE1}/`: untouched Fenestra 04.16.p0 base. The first boot has "
+        "no `FENESTRA/`; rename `FENESTRA.activate-later` only after the base "
+        "boots twice.\n"
+        f"- `{STAGE2}/`: NikoZ8S 04.16.g1 combination. The first boot has no "
+        "`FENESTRA/` or `CUSTOM_SOUND/`; activate them only after the base "
+        "boots. The neutral WAV probe is in `CUSTOM_SOUND.activate-later/`.\n"
         f"- `{STAGE3}/`: NikoZ8S 04.16.a1 combination with relocated "
-        "single-point AF and the same neutral WAV probe.\n"
-        f"- `{RECOVERY}/`: official C3.11/C3.12 inputs and `SAFE.FLAG`.\n\n"
+        "single-point AF. Activate `FENESTRA.activate-later/` and "
+        "`CUSTOM_SOUND.activate-later/` only after the bare image boots.\n"
+        f"- `{RECOVERY_C311}/`: one official C3.11 firmware file and nothing "
+        "else in the root.\n"
+        f"- `{RECOVERY_C312}/`: one official C3.12 firmware file and nothing "
+        "else in the root.\n"
+        f"- `{SAFE_PROBE}/`: only `SAFE.FLAG`; use it as a separate safety "
+        "bypass probe, never combine recovery BIN files on this card.\n\n"
         "Do not copy anything to a card until the separate device-write gate "
-        "is authorized. Never merge the stage directories on one card.\n",
+        "is authorized. Never merge the stage directories on one card. The "
+        "first boot after every update must use the safe, extension-free "
+        "layout.\n",
         encoding="utf-8",
         newline="\n",
     )

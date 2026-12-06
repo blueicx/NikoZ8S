@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import shutil
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -195,9 +196,11 @@ def inspect(root: Path) -> dict[str, object]:
         raise PreflightError("YCX81/z8-qemu source is not the clean reviewed commit")
     if af_head != AF_COMMIT or af_dirty:
         raise PreflightError("single-point AF source is not the clean reviewed commit")
+    qemu_binary = shutil.which("qemu-system-aarch64")
 
     return {
         "status": "OFFLINE_DEVICE_TEST_PLAN_READY",
+        "classification": "OFFLINE_PREFLIGHT_PASS_DEVICE_SAFETY_UNPROVEN",
         "root": str(root),
         "identity": COMBINED_IDENTITY,
         "af_identity": AF_IDENTITY,
@@ -237,6 +240,33 @@ def inspect(root: Path) -> dict[str, object]:
             "camera_verified": False,
             "full_qemu": False,
         },
+        "pre_device_qualification": {
+            "package_identity_and_integrity": "PASS",
+            "bounded_instruction_and_io_tests": "PASS",
+            "whole_guest_qemu": "NOT_RUN",
+            "qemu_system_aarch64_found": bool(qemu_binary),
+            "firmware_updater_acceptance": "NOT_TESTED",
+            "physical_boot": "NOT_TESTED",
+            "physical_feature_acceptance": "NOT_TESTED",
+            "recovery_after_boot_loop_proven": False,
+            "qualification_level": "STATIC_AND_PACKAGE_ONLY",
+            "risk_acceptance_required": True,
+        },
+        "recovery_capabilities": {
+            "stock_update_if_firmware_menu_reachable": True,
+            "safe_flag_bypasses_card_configured_extensions": True,
+            "safe_flag_reverts_patched_firmware": False,
+            "confirmed_usb_recovery_after_application_boot_failure": False,
+            "confirmed_button_recovery_after_application_boot_failure": False,
+            "nikon_service_required_if_updater_unreachable": True,
+        },
+        "device_write_recommended": False,
+        "device_write_blockers": [
+            "whole-guest QEMU has not been run",
+            "Nikon updater acceptance has not been tested",
+            "physical boot has not been tested",
+            "recovery after application boot failure is not proven",
+        ],
         "device_write_authorized": False,
         "device_write_performed": False,
         "physical_camera_access_performed": False,
@@ -246,14 +276,24 @@ def inspect(root: Path) -> dict[str, object]:
 
 def render_plan(report: dict[str, object]) -> str:
     artifacts = _require_mapping(report["artifacts"], "artifacts")
+    qualification = _require_mapping(
+        report["pre_device_qualification"], "pre_device_qualification"
+    )
+    recovery = _require_mapping(
+        report["recovery_capabilities"], "recovery_capabilities"
+    )
     stock311 = _require_mapping(artifacts["stock_c311"], "stock_c311")
     stock312 = _require_mapping(artifacts["stock_c312"], "stock_c312")
     base = _require_mapping(artifacts["fenestra_base"], "fenestra_base")
     combined = _require_mapping(artifacts["combined"], "combined")
     combined_af = _require_mapping(artifacts["combined_af"], "combined_af")
-    return f"""# Nikon Z8 Fenestra r31、04.16.g1 与 04.16.a1 实机测试、停止与恢复方案
+    return f"""# Nikon Z8 Fenestra r31、04.16.g1、04.16.a1 上机前测试、首次安全启动与恢复方案
 
 状态：离线预检通过；尚未连接、写入或刷入任何相机。此文件不是设备写入授权。
+
+离线检查、包校验和指令级仿真只能证明候选文件按照当前模型正确组装。它们
+不能证明 Nikon 更新器会接受该文件、应用初始化不会崩溃，或真实硬件功能安全。
+当前资格等级：`{qualification['qualification_level']}`。
 
 ## 固定产物
 
@@ -268,33 +308,83 @@ def render_plan(report: dict[str, object]) -> str:
 组合包的静态/包级验证状态为 `STATIC_AND_PACKAGE_CHECKS_PASS`，但
 `camera_verified=false`、`full_qemu=false`，同帧 H.265 传递仍未证明。
 
+## 上机前测试资格
+
+| 检查层 | 当前结果 | 能证明 | 不能证明 |
+|---|---|---|---|
+| 固件身份、包结构、CRC、回读 | `{qualification['package_identity_and_integrity']}` | 输入、封装、模块边界和声明补丁一致 | 相机接受更新或能启动 |
+| 静态 AArch64、Unicorn、ARM/I/O 集成 | `{qualification['bounded_instruction_and_io_tests']}` | 已覆盖的指令、分支、字段和 I/O 路径按模型工作 | 真实调度、真实存储卡、真实编码器 |
+| 整机 QEMU 启动与菜单 | `{qualification['whole_guest_qemu']}` | 若运行并通过，可增加应用层启动、菜单和持久化证据 | Boot ROM、刷写器、真实传感器和电源故障 |
+| Nikon 更新器接收 | `{qualification['firmware_updater_acceptance']}` | 只有实机更新器能给出此证据 | — |
+| 实体启动与功能 | `{qualification['physical_boot']}` | 只有实体 Z8 能给出此证据 | — |
+
+当前主机发现 `qemu-system-aarch64`：
+`{str(qualification['qemu_system_aarch64_found']).lower()}`。上游 QEMU
+明确要求 Linux、WSL2 或 macOS，原生 Windows 不受支持。整机 QEMU 尚未运行，
+不得把 `full_qemu=false` 提升为通过。
+
+## 首选：上机前整机 QEMU 门
+
+在可用的 Linux、WSL2 或 macOS 环境中，按同一锁定提交构建 QEMU 后，依次：
+
+1. 启动原厂 C 3.11 MAIN，作为基线；
+2. 启动未叠加的 Fenestra `04.16.p0`；
+3. 启动 `04.16.g1`；
+4. 最后启动 `04.16.a1`；
+5. 每一级保存新输出目录、日志、截图和 QEMU 快照；
+6. 检查版本页、菜单、安全旁路、照片/视频入口、卡状态和异常 MMIO；
+7. 任一级出现 panic、未知寄存器、启动循环或菜单损坏即停止。
+
+QEMU 通过仍然不会消除实机刷写风险。若无法运行这一门，只能选择明确接受
+`STATIC_AND_PACKAGE_ONLY` 的剩余风险。
+
 ## 不可跳过的准备
 
-1. 记录当前机身版本、照片/视频设置和活动存储卡状态；另存全部卡内素材。
-2. 准备两张可由读卡器读取的 ExFAT 卡：
-   - 测试卡：空卡，仅放当前阶段的升级文件和必要的 `FENESTRA/`；
-   - 恢复卡：只放原厂恢复包，测试期间不写入、不拔插。
-3. 确认电源充足；升级过程中不得断电、拔卡或操作相机。
-4. 将 **照片拍摄菜单 → 图像区域** 设为 **FX**。官方恢复流程要求在刷回
-   原厂包前恢复 FX；自定义裁切比例留在卡内，不能让恢复阶段继续生效。
-5. 根目录或 `FENESTRA/` 下准备空文件 `SAFE.FLAG`。扩展在安全旁路中
-   0 字节休眠，C64 与 USB PTP 返回原厂路径。
-6. 本阶段不要在卡上放猫叫或其他音色候选。先用原厂 A–E 快门声完成底座和
+1. 记录当前机身版本、镜头、电池、照片/视频设置和两张卡状态；备份全部
+   素材，并通过机内菜单导出设置。
+2. 在现有正常机身上用相机格式化测试卡；刷机前测试卡根目录只放当前唯一的
+   `Z_8_####.bin`。不要放第二个固件文件，初装卡不要放 `FENESTRA/`。
+3. 另备两张只用于恢复的卡：一张放官方 C 3.11，一张放官方 C 3.12；每张卡
+   只保留一个根目录固件文件，测试期间不混用。
+4. 第一次上机使用无电子触点镜头或官方兼容机身盖；至少移除第三方镜头和
+   第三方转接环。使用满电、状态良好的原厂 EN-EL15 系列电池或 Z8 兼容
+   AC 适配器，升级中不得断线、断电、拔卡或按键操作。
+5. Nikon 官方说明 Z8 不能通过普通 USB 连接执行固件升级。不要把 USB 工具
+   当作应用层无法启动后的恢复后路。
+6. 将 **照片拍摄菜单 → 图像区域** 设为 **FX**。官方恢复流程要求在刷回
+   原厂包前恢复 FX；自定义裁切比例不能在恢复阶段继续生效。
+7. 刷机前临时恢复一个可控的原厂设置状态。只有在整机稳定后再恢复个人设置。
+8. 本阶段不要在卡上放猫叫或其他音色候选。先用原厂 A–E 快门声完成底座和
    组合包启动验收，再测试中性 WAV 格式探针。
+
+## `SAFE.FLAG` 的真实边界
+
+`SAFE.FLAG` 位于卡根目录或 `FENESTRA/` 时，可让依赖卡上配置的扩展进入
+安全旁路。它不是卸载固件：已经合入 AArch64 镜像的 AF、Gyro、文本桥和
+其他无条件补丁仍然存在。因此：
+
+- `SAFE.FLAG` 可以用于排除“卡配置/插件触发”的问题；
+- 它不能证明或修复固件应用初始化崩溃；
+- 它不能替代原厂固件恢复；
+- 若固件尚未启动到读取卡片的阶段，`SAFE.FLAG` 不会被读取。
 
 ## 第一阶段：只验证 YCX81 r31 底座
 
 目标是把上游 Fenestra `04.16.p0` 与 NikoZ8S 的卡内 WAV、Gyro 分开。
 
 1. 将 `{base['path']}` 改名为相机要求的根目录升级文件名，放入测试卡根目录。
-2. 在测试卡根目录建立空 `FENESTRA/` 文件夹。
-3. 按相机原厂步骤进入 **设定菜单 → 固件版本 → 更新**。
-4. 更新完成后立即删除卡根目录的升级 `.bin`，保留 `FENESTRA/` 与相机生成的
-   `*.CFG` / `SC*.REC` 文件。
-5. 冷启动两次，确认：固件版本页、`Z8 扩展设置`、照片取景、视频取景、
-   设置持久化均正常。
-6. 让原厂 A–E 快门声各触发一次；关闭 Gyro 场景仍使用原厂录像路径。
-7. 分别执行最小功能冒烟：
+2. **初装卡不要建立 `FENESTRA/`，也不要放入 `SAFE.FLAG`。** 这样第一次
+   启动优先验证镜像本身，减少卡配置触发故障的变量。
+3. 只插主卡槽中的测试卡，副卡槽留空；按官方步骤进入
+   **设定菜单 → 固件版本 → 更新**。
+4. 升级完成后按屏幕提示关机；确认写卡灯熄灭后再用读卡器删除根目录升级
+   `.bin`。
+5. 无 `FENESTRA/` 安全启动一次，确认版本页、照片取景和视频取景正常；
+   再冷启动一次确认可重复。
+6. 基础启动通过后，才在测试卡建立空 `FENESTRA/`，再次冷启动，确认
+   `Z8 扩展设置`、照片取景、视频取景和设置持久化正常。
+7. 让原厂 A–E 快门声各触发一次；关闭 Gyro 场景仍使用原厂录像路径。
+8. 分别执行最小功能冒烟：
    - 单张 JPEG 与 NEF；
    - H.265 4K 30p 10 秒；
    - S&Q 一档慢动作、一档快动作；
@@ -302,18 +392,19 @@ def render_plan(report: dict[str, object]) -> str:
    - Live Photo 配对保存与回放；
    - C64 槽位保存、重启恢复；
    - 3D LUT 关闭/开启取景预览，记录帧率变化。
-8. 拔卡启动、移除 `FENESTRA/` 启动、放置 `SAFE.FLAG` 启动，确认三种方式
+9. 拔卡启动、移除 `FENESTRA/` 启动、放置 `SAFE.FLAG` 启动，确认三种方式
    都进入安全旁路。随后恢复测试卡上的 `FENESTRA/`。
 
 底座任一项失败即停止，不进入第二阶段。
 
 ## 第二阶段：验证 g1 `{COMBINED_IDENTITY}`
 
-1. 删除测试卡上的底座升级文件，确认 `FENESTRA/` 与所需 `SAFE.FLAG` 状态。
+1. 删除测试卡上的底座升级文件，并先把 `FENESTRA/` 移出卡根目录。
 2. 将 `{combined['path']}` 放入测试卡根目录并按原厂步骤更新。
-3. 完成后删除升级 `.bin`。确认固件版本仍显示 `C 4.16`；内部候选身份由
-   报告约束为 `{COMBINED_IDENTITY}`。
-4. 先重复第一阶段的冷启动、A–E 快门声、照片、H.265 和 S&Q 冒烟。
+3. 完成后删除升级 `.bin`。先在无 `FENESTRA/` 状态安全启动，确认固件版本
+   仍显示 `C 4.16`；内部候选身份由报告约束为 `{COMBINED_IDENTITY}`。
+4. 基础启动通过后才恢复 `FENESTRA/`，再重复第一阶段的冷启动、A–E
+   快门声、照片、H.265 和 S&Q 冒烟。
 5. 卡内 WAV：
    - 建立 `CUSTOM_SOUND/`；
    - 先放一个已校验的 48 kHz、双声道、16-bit PCM 测试 WAV，时长不超过 1.5 秒；
@@ -330,17 +421,19 @@ def render_plan(report: dict[str, object]) -> str:
 
 ## 第三阶段：验证 a1 `04.16.a1`
 
-1. 删除测试卡上的 g1 升级文件，将 `{combined_af['path']}` 放入根目录更新。
-2. 更新后删除升级 `.bin`。确认固件版本仍显示 `C 4.16`，内部候选身份为
-   `04.16.a1`。
-3. 重复冷启动、A–E 快门声、照片、H.265 和 S&Q 冒烟。
-4. 进入照片拍摄菜单 **A「对焦」→「a 活动拍摄对象侦测选项」**，确认单点
+1. 删除测试卡上的 g1 升级文件，将 `FENESTRA/` 和 `CUSTOM_SOUND/` 移出卡根目录，
+   再将 `{combined_af['path']}` 放入根目录更新。
+2. 更新后删除升级 `.bin`。先在无 `FENESTRA/` 状态安全启动，确认版本仍显示
+   `C 4.16`，内部候选身份为 `04.16.a1`。
+3. 基础启动通过后才恢复 `FENESTRA/` 与 `CUSTOM_SOUND/`，再次冷启动。
+4. 重复 A–E 快门声、照片、H.265 和 S&Q 冒烟。
+5. 进入照片拍摄菜单 **A「对焦」→「a 活动拍摄对象侦测选项」**，确认单点
    模式可勾选、勾选后立即刷新、重启后保留。
-5. 切到单点 AF，确认原生 AF 小框与拍摄对象识别框同时存在；移出主体后
+6. 切到单点 AF，确认原生 AF 小框与拍摄对象识别框同时存在；移出主体后
    识别框应消失，AF 小框保留。
-6. 回归 Fenestra 功能：Live Photo、3D LUT、C64、竖屏录像、S&Q 和
+7. 回归 Fenestra 功能：Live Photo、3D LUT、C64、竖屏录像、S&Q 和
    USB PTP；任何菜单文字错乱、卡内 WAV 标签丢失或 Q3 视频相关异常都停止。
-7. 对比 g1 与 a1 的同场景 H.265 录像，确认 AF/Q3 合并没有引入停止、
+8. 对比 g1 与 a1 的同场景 H.265 录像，确认 AF/Q3 合并没有引入停止、
    绿帧、冻结、裁切或明显帧率回归。
 
 ## 必须立即停止的条件
@@ -352,18 +445,46 @@ def render_plan(report: dict[str, object]) -> str:
 - Live Photo 配对损坏、`PAIRQ.BIN` 无法恢复、C64 槽位丢失；
 - 自定义 WAV 导致快门延迟、连拍停住或原厂 A–E 无法恢复。
 
-出现上述情况时先断电，再拔测试卡或插入含 `SAFE.FLAG` 的卡。不要在同一
-状态下连续重试。若机身仍能进入菜单，恢复图像区域 FX 后使用已验证的原厂
-恢复包；若不能稳定启动，保留固件、卡内容和日志现场，停止后续操作。
+出现上述情况时先断电，再拔测试卡。不要在同一状态下连续重试。只有在相机
+仍能启动并读取卡时，才尝试无 `FENESTRA/`、无卡或 `SAFE.FLAG` 安全旁路。
+若菜单仍可进入，恢复图像区域 FX 后使用已验证的原厂恢复包；若不能稳定
+启动，保留固件、卡内容和日志现场，停止后续操作。
 
-## 恢复步骤
+## 恢复能力分级
 
-1. 关机，取出测试卡并保留现场，不格式化。
-2. 使用恢复卡和原厂恢复包；执行前确认 **图像区域 = FX**、电量充足。
-3. 若失败来自扩展，先尝试无卡启动或 `SAFE.FLAG` 安全旁路，确认原厂路径
-   能否恢复；安全旁路只停用扩展，不卸载固件。
-4. 原厂包恢复成功后，确认固件版本页、照片/视频取景和一张测试照片。
-5. 只有恢复成功后，才分析测试卡中的 `*.CFG`、`SC*.REC`、媒体与日志。
+### A. 相机仍能进入固件版本/更新菜单
+
+这是最强的软件恢复场景。关机、取出测试卡并保留现场；在单独格式化过的恢复
+卡根目录只放官方 C 3.12 或官方 C 3.11，插入主卡槽，使用满电原厂电池，
+通过官方更新菜单恢复。原厂包成功后确认版本页、取景和一张测试照片。
+
+### B. 相机能启动，但功能异常、黑屏页或配置循环
+
+1. 关机并等待写卡结束；
+2. 使用无卡、空卡或带 `SAFE.FLAG` 的卡尝试进入原厂路径；
+3. 对已知的裁切配置循环，可记录后尝试切到视频模式进入菜单，将图像区域
+   或相关自定义设置恢复为 FX/默认值；
+4. 若菜单稳定，通过官方更新菜单恢复原厂固件；
+5. 任一操作后仍不稳定就停止，不连续重刷。
+
+### C. 相机无法进入菜单或更新器
+
+当前没有经过独立验证的 Z8 用户侧 USB、按键组合或服务模式恢复路径。应用层
+无法启动时，USB 工具也没有已运行固件可供调用。停止反复上电，保留卡、固件
+哈希和故障视频，联系 Nikon 授权服务。公开事故记录显示可能需要主板级维修。
+
+### D. 项目专属旁路
+
+- `{str(recovery['safe_flag_bypasses_card_configured_extensions']).lower()}`：
+  `SAFE.FLAG` 可旁路依赖卡配置的扩展；
+- `{str(recovery['safe_flag_reverts_patched_firmware']).lower()}`：它不是
+  固件回滚；
+- `{str(recovery['confirmed_usb_recovery_after_application_boot_failure']).lower()}`：
+  尚无已确认的应用层启动失败 USB 恢复；
+- `{str(recovery['confirmed_button_recovery_after_application_boot_failure']).lower()}`：
+  尚无已确认的按键组合恢复；
+- `{str(recovery['nikon_service_required_if_updater_unreachable']).lower()}`：
+  若应用层和更新器都不可达，需要 Nikon 服务。
 
 ## 每次测试必须保存的证据
 
@@ -378,7 +499,16 @@ def render_plan(report: dict[str, object]) -> str:
   "card": "A|B",
   "image_area_before_test": "FX|other",
   "battery_or_power": null,
+  "first_boot_without_fenestra": false,
+  "boot_to_menu": false,
+  "firmware_update_menu_reachable": false,
   "safe_bypass_result": "not-tested|no-card|no-folder|SAFE.FLAG",
+  "risk_acceptance": {{
+    "accepted_by_user": false,
+    "whole_guest_qemu_waived": false,
+    "reason": null,
+    "recorded_at": null
+  }},
   "tests": [],
   "failures": [],
   "rollback_required": false,
@@ -408,13 +538,23 @@ def evidence_template(report: dict[str, object]) -> dict[str, object]:
         "card": None,
         "image_area_before_test": None,
         "battery_or_power": None,
+        "first_boot_without_fenestra": False,
+        "boot_to_menu": False,
+        "firmware_update_menu_reachable": False,
         "safe_bypass_result": None,
+        "risk_acceptance": {
+            "accepted_by_user": False,
+            "whole_guest_qemu_waived": False,
+            "reason": None,
+            "recorded_at": None,
+        },
         "tests": [],
         "failures": [],
         "rollback_required": False,
         "rollback_result": None,
         "camera_verified": False,
         "full_qemu": False,
+        "qualification_level": "STATIC_AND_PACKAGE_ONLY",
     }
 
 

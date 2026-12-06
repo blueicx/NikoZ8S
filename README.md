@@ -118,13 +118,18 @@ WAV / Gyro 综合线。猫叫音色的选择与嵌入已按用户要求暂停。
 - YCX81 打包入口：图形工具中的 g1/a1 路线会检查
   `fenestra-z8` 与 `z8-qemu` 固定提交，调用离线构建器、独立验证器，
   写入来源记录并生成包含 sidecar 的 ZIP
-- Fenestra 实机预检：原厂 C3.11/C3.12、r31 底座、`04.16.g1` 组合包、
-  验证报告和上游提交均已核对；两阶段测试、`SAFE.FLAG` 安全旁路、停止条件
-  与原厂恢复方案已生成。没有访问、刷写或写入实体相机
+- Fenestra 实机预检：原厂 C3.11/C3.12、r31 底座、`04.16.g1` 与
+  `04.16.a1`、验证报告和上游提交均已核对；三阶段测试、独立恢复卡、
+  `SAFE.FLAG` 安全旁路、停止条件与原厂恢复方案已生成。没有访问、刷写或
+  写入实体相机
 - Z8 项目兼并复查：已核对 NijiN、Fenestra 插件分支、Negative Auto、
   GoldJohnKing、Rust builder、Nikon-Pill 与 QEMU 项目。当前 a1 没有可直接
   无冲突叠加的新项目；动态区域 AF S/M/L 是可静态移植的首选候选，详见
   [项目兼并矩阵](docs/z8-project-survey-2026-12-07.md)
+- 上机前资格与恢复边界：当前文件只达到 `STATIC_AND_PACKAGE_ONLY`，
+  整机 QEMU 未运行；`SAFE.FLAG` 不能撤销已合入固件的 AF/Gyro 补丁。首次
+  实机启动必须先以无 `FENESTRA/` 状态验证镜像，恢复仅在更新器可达时有
+  明确路径，详见[上机前测试与恢复](docs/preflash-and-recovery.md)
 - Fenestra 单点 AF：`04.16.a1` 已实现静态/包级合并。当前执行
   `27/27` 卡内 WAV ARM 集成、`13/13` staged I/O、33 个 AF hook、
   三路文本、共享 continuation 和 Gyro Unicorn 校验；尚未完成整机
@@ -158,7 +163,7 @@ python .\tools\fenestra_device_preflight.py --root 'D:\NIK' --write
 python .\tools\analyze_fenestra_af_overlap.py --root 'D:\NIK' `
   --json .\reports\c0311-fenestra-af-conflicts.json
 python .\tools\stage_fenestra_device_test.py --root 'D:\NIK' `
-  --output 'D:\NIK\work\z8-fenestra-r31\device-staging-a1-offline'
+  --output 'D:\NIK\work\z8-fenestra-r31\device-staging-a1-safe-final'
 ```
 
 校验器只读取用户提供的解码组件。它验证固件身份、空洞字节、入口分支、

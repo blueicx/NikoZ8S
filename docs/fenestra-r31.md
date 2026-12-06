@@ -137,18 +137,28 @@ a1 单点 AF。方案包含原厂回退文件、`FX` 图像区域门槛、无卡
 冒烟项目、停止条件和证据字段。预检和生成方案都不访问相机、不写卡、不刷机；
 `device_write_authorized` 与 `camera_verified` 保持为 `false`。
 
+当前公开预检等级为 `STATIC_AND_PACKAGE_ONLY`：整机 QEMU、Nikon 更新器
+接收和物理启动仍未验证。`SAFE.FLAG` 可以旁路依赖卡配置的 Fenestra
+扩展，但不能撤销已合入固件的 AF、Gyro 或文本桥代码；如果应用初始化失败，
+它甚至不会被读取。相机仍能进入更新菜单时，可以使用只含一个官方固件文件的
+独立恢复卡；若更新菜单也不可达，当前没有已确认的 USB 或按键救砖路径。
+完整说明见[上机前测试与恢复](preflash-and-recovery.md)。
+
 需要人工复制到存储卡前，可以先在本地生成三个互斥阶段目录和独立恢复目录：
 
 ```powershell
 python D:\NIK\NikoZ8S\tools\stage_fenestra_device_test.py `
   --root D:\NIK `
-  --output D:\NIK\work\z8-fenestra-r31\device-staging-a1-offline
+  --output D:\NIK\work\z8-fenestra-r31\device-staging-a1-safe-final
 ```
 
 脚本使用硬链接（跨卷时回退为复制）组织 `04.16.p0` 底座、`04.16.g1`
-回归包、`04.16.a1` 最终 AF 包、原厂 C3.11/C3.12 恢复文件和
-`SAFE.FLAG`，并在 g1/a1 阶段生成 `CUSTOM_SOUND/Z8TEST.WAV`。该音是
-0.10 秒、48 kHz、双声道、16-bit PCM 的中性测试音，只验证格式与播放链，
+回归包、`04.16.a1` 最终 AF 包，以及互相独立的 C3.11 恢复卡、C3.12
+恢复卡和 `SAFE.FLAG` 探针卡。每张恢复卡根目录只有一个固件文件。每个阶段
+先以不存在精确名称 `FENESTRA/` 或
+`CUSTOM_SOUND/` 的安全布局启动；g1/a1 的中性测试音位于
+`CUSTOM_SOUND.activate-later/Z8TEST.WAV`，只有裸镜像连续启动通过后才改名
+激活。该音是 0.10 秒、48 kHz、双声道、16-bit PCM，只验证格式与播放链，
 不是猫叫。脚本不枚举或写入任何相机或可移动卡。脱敏结果见
 [`c0311-fenestra-device-stage.json`](../reports/c0311-fenestra-device-stage.json)。
 

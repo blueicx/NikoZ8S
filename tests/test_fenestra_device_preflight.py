@@ -55,7 +55,23 @@ class FenestraDevicePreflightTests(unittest.TestCase):
                 "fenestra_base": artifact(Path("base.bin"), "base", b"base"),
                 "combined": artifact(Path("combined.bin"), "combined", b"combined"),
                 "combined_af": artifact(Path("combined-af.bin"), "combined AF", b"combined-af"),
-            }
+            },
+            "pre_device_qualification": {
+                "qualification_level": "STATIC_AND_PACKAGE_ONLY",
+                "package_identity_and_integrity": "PASS",
+                "bounded_instruction_and_io_tests": "PASS",
+                "whole_guest_qemu": "NOT_RUN",
+                "qemu_system_aarch64_found": False,
+                "firmware_updater_acceptance": "NOT_TESTED",
+                "physical_boot": "NOT_TESTED",
+            },
+            "recovery_capabilities": {
+                "safe_flag_bypasses_card_configured_extensions": True,
+                "safe_flag_reverts_patched_firmware": False,
+                "confirmed_usb_recovery_after_application_boot_failure": False,
+                "confirmed_button_recovery_after_application_boot_failure": False,
+                "nikon_service_required_if_updater_unreachable": True,
+            },
         }
         plan = PREFLIGHT.render_plan(report)
         self.assertIn("第一阶段：只验证 YCX81 r31 底座", plan)
@@ -67,6 +83,11 @@ class FenestraDevicePreflightTests(unittest.TestCase):
         self.assertIn("出现上述情况时先断电", plan)
         self.assertIn("猫叫或其他自定义音色候选不在本次测试范围内", plan)
         self.assertNotIn("技术链通过后再测试自然长度猫叫候选", plan)
+        self.assertIn("初装卡不要建立 `FENESTRA/`", plan)
+        self.assertIn("`SAFE.FLAG` 的真实边界", plan)
+        self.assertIn("不是卸载固件", plan)
+        self.assertIn("尚无已确认的应用层启动失败 USB 恢复", plan)
+        self.assertIn("相机无法进入菜单或更新器", plan)
 
     def test_pinned_sources_include_relocated_af(self) -> None:
         self.assertEqual(
@@ -87,6 +108,13 @@ class FenestraDevicePreflightTests(unittest.TestCase):
         self.assertFalse(template["camera_verified"])
         self.assertFalse(template["full_qemu"])
         self.assertFalse(template["rollback_required"])
+        self.assertFalse(template["first_boot_without_fenestra"])
+        self.assertFalse(template["firmware_update_menu_reachable"])
+        self.assertFalse(template["risk_acceptance"]["accepted_by_user"])
+        self.assertFalse(template["risk_acceptance"]["whole_guest_qemu_waived"])
+        self.assertEqual(
+            template["qualification_level"], "STATIC_AND_PACKAGE_ONLY"
+        )
         self.assertEqual(template["expected_packages"]["base"], "base")
         self.assertEqual(template["expected_packages"]["g1"], "combined")
         self.assertEqual(template["expected_packages"]["a1"], "combined-af")

@@ -1,5 +1,6 @@
 {
   "status": "OFFLINE_DEVICE_TEST_PLAN_READY",
+  "classification": "OFFLINE_PREFLIGHT_PASS_DEVICE_SAFETY_UNPROVEN",
   "identity": "04.16.g1",
   "af_identity": "04.16.a1",
   "artifacts": {
@@ -42,6 +43,33 @@
     "camera_verified": false,
     "full_qemu": false
   },
+  "pre_device_qualification": {
+    "package_identity_and_integrity": "PASS",
+    "bounded_instruction_and_io_tests": "PASS",
+    "whole_guest_qemu": "NOT_RUN",
+    "qemu_system_aarch64_found": false,
+    "firmware_updater_acceptance": "NOT_TESTED",
+    "physical_boot": "NOT_TESTED",
+    "physical_feature_acceptance": "NOT_TESTED",
+    "recovery_after_boot_loop_proven": false,
+    "qualification_level": "STATIC_AND_PACKAGE_ONLY",
+    "risk_acceptance_required": true
+  },
+  "recovery_capabilities": {
+    "stock_update_if_firmware_menu_reachable": true,
+    "safe_flag_bypasses_card_configured_extensions": true,
+    "safe_flag_reverts_patched_firmware": false,
+    "confirmed_usb_recovery_after_application_boot_failure": false,
+    "confirmed_button_recovery_after_application_boot_failure": false,
+    "nikon_service_required_if_updater_unreachable": true
+  },
+  "device_write_recommended": false,
+  "device_write_blockers": [
+    "whole-guest QEMU has not been run",
+    "Nikon updater acceptance has not been tested",
+    "physical boot has not been tested",
+    "recovery after application boot failure is not proven"
+  ],
   "device_write_authorized": false,
   "device_write_performed": false,
   "physical_camera_access_performed": false,
@@ -57,6 +85,7 @@
       "boot without FENESTRA/",
       "SAFE.FLAG at card root or FENESTRA/SAFE.FLAG"
     ],
+    "first_boot": "extension-free; no FENESTRA/ or CUSTOM_SOUND/",
     "recovery_inputs": [
       "official C 3.11",
       "official C 3.12"

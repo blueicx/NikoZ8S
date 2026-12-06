@@ -63,11 +63,14 @@ displacements, and bridges the text, system-dispatch, UI and NFP Q3 paths.
 1. Retain untouched official C 3.11 and C 3.12 recovery packages.
 2. Set the photo image area to FX before any stock rollback attempt.
 3. Record current camera settings, card state and installed version.
-4. Test the untouched Fenestra `04.16.p0` base first.
+4. Test the untouched Fenestra `04.16.p0` base first, with no `FENESTRA/` on
+   the first boot.
 5. Confirm no-card, no-`FENESTRA/` and `SAFE.FLAG` safe bypass modes.
 6. Continue only when the base boots, records, decodes and persists settings.
-7. Test the NikoZ8S `04.16.g1` combination with stock A–E sounds first.
-8. Test `04.16.a1`, then verify the AF menu, detection box, checkbox refresh
+7. After the base reaches the menu twice, activate `FENESTRA/` and test the
+   NikoZ8S `04.16.g1` combination with stock A–E sounds.
+8. Test `04.16.a1` after the same extension-free first boot, then verify the AF
+   menu, detection box, checkbox refresh
    and persistence.
 9. Test a generated PCM tone. Cat-recording integration is outside the current
    approved scope.
@@ -92,3 +95,9 @@ local workspace. The sanitized public summary is
 
 No row may be promoted to `camera_verified=true` without a recorded physical
 device result.
+
+Before device testing, keep `full_qemu=false` until the pinned whole-guest model
+actually boots all three stages. After a failed flash, official-card recovery is
+available only while the updater can start; `SAFE.FLAG` bypasses card-configured
+extensions and does not roll back merged firmware code. See
+[pre-flash qualification and recovery](preflash-and-recovery.md).

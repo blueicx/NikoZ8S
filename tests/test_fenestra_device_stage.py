@@ -20,6 +20,17 @@ SPEC.loader.exec_module(STAGE)
 
 
 class FenestraDeviceStageTests(unittest.TestCase):
+    def test_recovery_cards_are_separate_from_safe_probe(self) -> None:
+        names = {
+            STAGE.RECOVERY_C311,
+            STAGE.RECOVERY_C312,
+            STAGE.SAFE_PROBE,
+        }
+        self.assertEqual(
+            names,
+            {"recovery-c311", "recovery-c312", "safe-probe"},
+        )
+
     def test_neutral_wav_has_required_camera_format(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "Z8TEST.WAV"
