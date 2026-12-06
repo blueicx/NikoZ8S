@@ -112,6 +112,9 @@ NikoZ8S 是一个面向 Nikon Z8 的个人、离线、可复现固件研究项�
 - YCX81 打包入口：图形工具中的“YCX81 Fenestra r31”路线会检查
   `fenestra-z8` 与 `z8-qemu` 固定提交，调用离线构建器、独立验证器，
   写入来源记录并生成包含 sidecar 的 ZIP
+- Fenestra 实机预检：原厂 C3.11/C3.12、r31 底座、`04.16.g1` 组合包、
+  验证报告和上游提交均已核对；两阶段测试、`SAFE.FLAG` 安全旁路、停止条件
+  与原厂恢复方案已生成。没有访问、刷写或写入实体相机
 - Fenestra 单点 AF：未并入；当前 v36-lite 配方与 Fenestra 的代码洞穴及
   文本分派窗口冲突
 - Gyro 共同限制：同帧 H.265 传递与真机效果尚未验收
@@ -138,6 +141,7 @@ python .\tools\audit_combined_loader.py `
   --upstream-profile 'D:\NIK\external\NikonFirmwarePatch\resources\precapture.json' `
   --json .\reports\c0312-combined-loader.json
 python .\tools\build_ycx81_profile.py --root 'D:\NIK' --check-only
+python .\tools\fenestra_device_preflight.py --root 'D:\NIK' --write
 ```
 
 校验器只读取用户提供的解码组件。它验证固件身份、空洞字节、入口分支、

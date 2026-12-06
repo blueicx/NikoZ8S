@@ -89,6 +89,35 @@ python D:\NIK\NikoZ8S\tools\build_ycx81_profile.py `
 MCU/IMU/镜头/USB/显示模型、Bayer 注入、网页 Lab、trace 插件和派生仿真
 MAIN。工具只记录该项目的用途与提交，不把 QEMU 可执行文件冒充固件功能。
 
+## 实机预检与恢复方案
+
+图形工具在 YCX81 路线下另有一个“仅预检 / 生成实机测试与恢复方案”按钮。
+对应脚本是
+[`tools/fenestra_device_preflight.py`](../tools/fenestra_device_preflight.py)：
+
+```powershell
+python D:\NIK\NikoZ8S\tools\fenestra_device_preflight.py `
+  --root D:\NIK `
+  --write
+```
+
+预检会核对原厂 C 3.11、原厂 C 3.12、Fenestra r31 黄金底座、
+`04.16.g1` 组合包、独立验证报告及两个上游提交。通过后在
+`work/z8-fenestra-r31/` 生成：
+
+- `DEVICE-TEST-PLAN.md`
+- `DEVICE-TEST-PREFLIGHT.json`
+- `DEVICE-TEST-EVIDENCE-TEMPLATE.json`
+
+脱敏的公开预检摘要见
+[`c0311-fenestra-device-preflight.json`](../reports/c0311-fenestra-device-preflight.json)。
+
+测试顺序固定为先验证未叠加的 Fenestra r31 底座，再验证卡内 WAV 与 Gyro
+组合包。方案包含原厂回退文件、`FX` 图像区域门槛、无卡/无目录/`SAFE.FLAG`
+三种安全旁路、H.265/S&Q/Live Photo/C64/竖屏/WAV/Gyro 冒烟项目、停止条件和
+证据字段。预检和生成方案都不访问相机、不写卡、不刷机；
+`device_write_authorized` 与 `camera_verified` 保持为 `false`。
+
 ## 未并入单点 AF
 
 现有 v36-lite 单点 AF 核和 arena 使用 `0x401a0000`、`0x401e4000` 等区域，

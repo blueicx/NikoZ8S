@@ -1,0 +1,52 @@
+{
+  "status": "OFFLINE_DEVICE_TEST_PLAN_READY",
+  "identity": "04.16.g1",
+  "artifacts": {
+    "stock_c311": {
+      "bytes": 99051117,
+      "sha256": "d67413c2ede6b9ce8887175f20700bd9fbad2a973a4820968c45503d15d80d96"
+    },
+    "stock_c312": {
+      "bytes": 99051117,
+      "sha256": "d662dd9dd5da937cb418162c238065e918dcefafd47b47537c3f934d39e83037"
+    },
+    "fenestra_base": {
+      "bytes": 99051117,
+      "sha256": "f3805d446033e5410eb499588ac8458c433aa52f6d2c2101512173ede89ac3f5"
+    },
+    "combined": {
+      "bytes": 99099821,
+      "sha256": "761c97a82f5ae8b0f008a584b95802cfbd58e3766961cf9ccf57dcf6d5777d71"
+    }
+  },
+  "upstreams": {
+    "fenestra-z8": "a2bd99b4fb63e370a127e4b5fc690d20d4239420",
+    "YCX81/z8-qemu": "34f6977ecfac3ceb642caff4dc927b695c2854a5"
+  },
+  "verification": {
+    "status": "STATIC_AND_PACKAGE_CHECKS_PASS",
+    "camera_verified": false,
+    "full_qemu": false,
+    "same_frame_h265_link_proven": false
+  },
+  "device_write_authorized": false,
+  "device_write_performed": false,
+  "physical_camera_access_performed": false,
+  "ready_for_user_device_authorization": true,
+  "generated_plan": {
+    "staging": [
+      "untouched Fenestra r31 base 04.16.p0",
+      "combined NikoZ8S card-WAV and Gyro package 04.16.g1"
+    ],
+    "safe_bypass_modes": [
+      "boot without a card",
+      "boot without FENESTRA/",
+      "SAFE.FLAG at card root or FENESTRA/SAFE.FLAG"
+    ],
+    "recovery_inputs": [
+      "official C 3.11",
+      "official C 3.12"
+    ],
+    "pre_stock_rollback_condition": "Photo image area must be FX"
+  }
+}
