@@ -89,6 +89,8 @@ class FenestraDevicePreflightTests(unittest.TestCase):
         self.assertIn("不是卸载固件", plan)
         self.assertIn("尚无已确认的应用层启动失败 USB 恢复", plan)
         self.assertIn("相机无法进入菜单或更新器", plan)
+        self.assertIn("run_qemu_preflash_gate.py", plan)
+        self.assertIn("SAFE.FLAG` 和活动扩展卡", plan)
 
     def test_pinned_sources_include_relocated_af(self) -> None:
         self.assertEqual(

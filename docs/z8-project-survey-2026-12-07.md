@@ -43,6 +43,7 @@ additional firmware features.
 | [WonderLantern/z8-qemu](https://github.com/WonderLantern/z8-qemu) | `d50b07dbaeebae45b2cff936e5bfcd85251ac1fd` | external project terms | Host-side Z8 model | Verification tool, never a camera package |
 | [YCX81/z8-qemu](https://github.com/YCX81/z8-qemu) | `34f6977ecfac3ceb642caff4dc927b695c2854a5` | external project terms | Whole-guest and raw/live-view models | Host-side verification only |
 | [RdWing/z8-qemu](https://github.com/RdWing/z8-qemu) | `d50b07dbaeebae45b2cff936e5bfcd85251ac1fd` | external project terms | Audio/descriptor/emulation research | Host-side reference only |
+| [WonderLantern/wonder-lantern-z30](https://github.com/WonderLantern/wonder-lantern-z30) | `53fb37ddf25782304e59ebaaa471198460cca1a2` | project terms | Latest changes fix portrait, low-battery, zoom, LUT preview, focus lock and i-menu badges; the Gyro reference path is unchanged | No rebuild required for the current stock-Gyro matrix gain |
 | [xtresno/z8-wifi-drop](https://github.com/xtresno/z8-wifi-drop) | `42f8e782e1da5bb71a2491ae2e006bfae1a943dd` | repository terms | Wi-Fi photo download to a computer | External utility; no firmware merge |
 | [Ivan-mato/nikon-z8-halfpress-raw-precapture](https://github.com/Ivan-mato/nikon-z8-halfpress-raw-precapture) | `205fd05f9ebae87c6171d756f358f81ad949b6c2` | repository terms | QEMU-only half-press NEF prototype | Subsumed by the NFP pre-capture group and unverified on hardware |
 

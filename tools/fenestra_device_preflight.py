@@ -335,6 +335,14 @@ def render_plan(report: dict[str, object]) -> str:
 6. 检查版本页、菜单、安全旁路、照片/视频入口、卡状态和异常 MMIO；
 7. 任一级出现 panic、未知寄存器、启动循环或菜单损坏即停止。
 
+仓库已将该顺序做成可重复门禁：
+`NikoZ8S/tools/run_qemu_preflash_gate.py`。Windows 可先执行
+`--prepare-only` 提取并核对仅用于仿真的 `MAIN`；完整运行需要在已经按固定
+提交 `{QEMU_COMMIT}` 构建好 QEMU 的 Linux、WSL2 或 macOS 环境中执行。
+每个自定义级同时检查空白卡、`SAFE.FLAG` 和活动扩展卡，并要求
+`z8_unk=0`、`z9_unk=0`、`panics=0`。说明见
+`NikoZ8S/docs/qemu-preflash-gate.md`。
+
 QEMU 通过仍然不会消除实机刷写风险。若无法运行这一门，只能选择明确接受
 `STATIC_AND_PACKAGE_ONLY` 的剩余风险。
 

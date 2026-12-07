@@ -45,6 +45,17 @@ On a suitable disposable Linux environment, run this sequence:
 9. Stop on any panic, unknown register, repeated reset, broken menu or persistent
    state corruption.
 
+The repository now provides the repeatable runner
+[`tools/run_qemu_preflash_gate.py`](../tools/run_qemu_preflash_gate.py), with
+the setup and evidence layout in
+[`qemu-preflash-gate.md`](qemu-preflash-gate.md). It derives a simulation-only
+MAIN from each reviewed package, checks the exact MAIN hash and runs the same
+stock -> p0 -> g1 -> a1 sequence. Each custom stage also checks blank-card,
+`SAFE.FLAG` and active-card behavior through the upstream Lab API.
+
+On native Windows, use `--prepare-only` to verify and stage the QEMU inputs.
+The full run remains unavailable until Linux, WSL2 or macOS is available.
+
 QEMU still does not write to the camera's real boot flash and cannot validate
 Nikon's updater. A green QEMU run lowers risk; it does not supply a warranty.
 

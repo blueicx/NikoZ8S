@@ -97,7 +97,11 @@ No row may be promoted to `camera_verified=true` without a recorded physical
 device result.
 
 Before device testing, keep `full_qemu=false` until the pinned whole-guest model
-actually boots all three stages. After a failed flash, official-card recovery is
+actually boots all four ordered stages. After a failed flash, official-card recovery is
 available only while the updater can start; `SAFE.FLAG` bypasses card-configured
 extensions and does not roll back merged firmware code. See
-[pre-flash qualification and recovery](preflash-and-recovery.md).
+[pre-flash qualification and recovery](preflash-and-recovery.md). The staged
+runner is [`run_qemu_preflash_gate.py`](../tools/run_qemu_preflash_gate.py);
+its inputs can be prepared on Windows, while the complete run requires the
+pinned QEMU build on Linux, WSL2 or macOS. See
+[whole-guest QEMU gate](qemu-preflash-gate.md).

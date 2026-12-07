@@ -130,6 +130,13 @@ WAV / Gyro 综合线。猫叫音色的选择与嵌入已按用户要求暂停。
   整机 QEMU 未运行；`SAFE.FLAG` 不能撤销已合入固件的 AF/Gyro 补丁。首次
   实机启动必须先以无 `FENESTRA/` 状态验证镜像，恢复仅在更新器可达时有
   明确路径，详见[上机前测试与恢复](docs/preflash-and-recovery.md)
+- 整机 QEMU 刷机前门禁：`tools/run_qemu_preflash_gate.py` 会从固定包提取
+  仅供仿真的 `MAIN`，按原厂 C 3.11 → `p0` → `g1` → `a1` 运行空白卡、
+  `SAFE.FLAG` 和活动扩展卡三组检查；任何未知 MMIO、panic、启动或菜单
+  失败都会停止。四个仿真 `MAIN` 的包身份与哈希已预检通过，但当前 Windows
+  环境没有可用 Linux/WSL2，所以整机运行仍为 `NOT_RUN`，`full_qemu=false`；
+  详见 [QEMU 门禁](docs/qemu-preflash-gate.md) 与
+  [输入预检报告](reports/c0311-qemu-preflight-inputs.json)
 - Fenestra 单点 AF：`04.16.a1` 已实现静态/包级合并。当前执行
   `27/27` 卡内 WAV ARM 集成、`13/13` staged I/O、33 个 AF hook、
   三路文本、共享 continuation 和 Gyro Unicorn 校验；尚未完成整机

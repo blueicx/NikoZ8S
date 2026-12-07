@@ -91,6 +91,13 @@
       "official C 3.12"
     ],
     "pre_stock_rollback_condition": "Photo image area must be FX",
-    "custom_audio_scope": "cat audio excluded; neutral WAV format probe only"
+    "custom_audio_scope": "cat audio excluded; neutral WAV format probe only",
+    "whole_guest_inputs": "stock, p0, g1 and a1 simulation MAIN identities prepared",
+    "whole_guest_runner": "tools/run_qemu_preflash_gate.py",
+    "whole_guest_card_matrix": [
+      "blank",
+      "safeflag",
+      "active nofenestra"
+    ]
   }
 }

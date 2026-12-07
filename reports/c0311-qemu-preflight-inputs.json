@@ -1,0 +1,85 @@
+{
+  "status": "QEMU_INPUTS_PREPARED_NOT_RUN",
+  "verified_on": "2026-12-07",
+  "ordered_stages": [
+    "stock",
+    "p0",
+    "g1",
+    "a1"
+  ],
+  "upstreams": {
+    "YCX81/fenestra-z8": "a2bd99b4fb63e370a127e4b5fc690d20d4239420",
+    "YCX81/z8-qemu": "34f6977ecfac3ceb642caff4dc927b695c2854a5"
+  },
+  "packages": {
+    "stock": {
+      "bytes": 99051117,
+      "sha256": "d67413c2ede6b9ce8887175f20700bd9fbad2a973a4820968c45503d15d80d96"
+    },
+    "p0": {
+      "bytes": 99051117,
+      "sha256": "f3805d446033e5410eb499588ac8458c433aa52f6d2c2101512173ede89ac3f5"
+    },
+    "g1": {
+      "bytes": 99099821,
+      "sha256": "761c97a82f5ae8b0f008a584b95802cfbd58e3766961cf9ccf57dcf6d5777d71"
+    },
+    "a1": {
+      "bytes": 99099821,
+      "sha256": "8594d09c710f33df956c1af7ca205c6d2dfa996c6f754e4b83b22c25aa33a3df"
+    }
+  },
+  "derived_qemu_main": {
+    "stock": {
+      "bytes": 81807709,
+      "sha256": "2b43a31c9de838f84b12416de4348a7004e65be07f853ec56ec2b10f3a8e3853"
+    },
+    "p0": {
+      "bytes": 81807709,
+      "sha256": "34ab1a4d092601ce8db1abd3220200e6d7bb481e1d6a32c2dc63c28869e31609"
+    },
+    "g1": {
+      "bytes": 81856413,
+      "sha256": "f51fa43c4e01ead88e54b48c53f2c70a43d7164b4de3ebafe8bbcea0d675ebdf"
+    },
+    "a1": {
+      "bytes": 81856413,
+      "sha256": "ec213ffd44678e4f8125881f7def0eb81487bd29aa0dc009bb676998b658aa55"
+    }
+  },
+  "card_matrix": {
+    "stock": [
+      "blank"
+    ],
+    "p0": [
+      "blank",
+      "safeflag",
+      "nofenestra"
+    ],
+    "g1": [
+      "blank",
+      "safeflag",
+      "nofenestra"
+    ],
+    "a1": [
+      "blank",
+      "safeflag",
+      "nofenestra"
+    ]
+  },
+  "environment": {
+    "native_windows_qemu_lab_supported": false,
+    "wsl_distribution_available": false,
+    "linux_or_macos_run_required": true
+  },
+  "qualification": {
+    "package_inputs_prepared": true,
+    "whole_guest_qemu_run": false,
+    "camera_verified": false,
+    "full_qemu": false,
+    "firmware_updater_acceptance": false,
+    "physical_boot": false
+  },
+  "device_write_performed": false,
+  "physical_camera_access_performed": false
+}

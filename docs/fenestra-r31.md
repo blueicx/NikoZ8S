@@ -144,6 +144,13 @@ a1 单点 AF。方案包含原厂回退文件、`FX` 图像区域门槛、无卡
 独立恢复卡；若更新菜单也不可达，当前没有已确认的 USB 或按键救砖路径。
 完整说明见[上机前测试与恢复](preflash-and-recovery.md)。
 
+整机门禁入口为
+[`tools/run_qemu_preflash_gate.py`](../tools/run_qemu_preflash_gate.py)。
+它在 Windows 上可只执行包解析和本地 `MAIN` 身份核对；完整运行要求固定
+上游 QEMU 的 Linux、WSL2 或 macOS 环境，按原厂 C 3.11、p0、g1、a1
+顺序启动，并对自定义级检查空白卡、`SAFE.FLAG` 和活动扩展卡。具体命令与
+证据目录见[整机 QEMU 刷机前门禁](qemu-preflash-gate.md)。
+
 需要人工复制到存储卡前，可以先在本地生成三个互斥阶段目录和独立恢复目录：
 
 ```powershell

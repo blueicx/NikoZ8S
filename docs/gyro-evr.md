@@ -178,7 +178,7 @@ C 3.11 拓扑相容，不能自动外推到 C 3.12，也不能证明真机同帧
 检查过的公开项目提交：
 
 - WonderLantern Z30：
-  `2ebe1b0af967bdcca920a48dff08f64bc1bf77b4`
+  `53fb37ddf25782304e59ebaaa471198460cca1a2`
 - XinmiaoZhao NikonFirmwarePatch：
   `8ef50cbc30fce8a0633eed94e04a4a051d036e07`
 - RdWing z8-qemu：
@@ -186,9 +186,11 @@ C 3.11 拓扑相容，不能自动外推到 C 3.12，也不能证明真机同帧
 
 Z30 从 `badbc8d` 到 `2ebe1b0` 的新增内容主要是内置模块自动启动时的
 Thumb 寄存器保持、待机/启动竞态修复，以及卡加载器的 FAT32 8.3 回退。
-其中 Gyro 自动启动代码新增保存并恢复 `r3`，但这仍是 Z30 的 Cortex-A7
-菜单和内置模块调用约定；没有提供可直接复用到 Z8 AArch64 EL1 矩阵增强的
-新证据，因此本次 Z8 候选没有跟随改算法。
+后续 `c84fbb8` 修复竖拍、低电量、变焦、LUT 预览和焦点锁，`53fb37d`
+继续修复 i-menu 页徽标。这些更新没有改动本文引用的
+[`docs/gyro-evr.md`](https://github.com/WonderLantern/wonder-lantern-z30/blob/53fb37ddf25782304e59ebaaa471198460cca1a2/docs/gyro-evr.md)
+或 Z8 侧矩阵钩子，因此当前候选无需重建；下一次涉及 Gyro/IMU 路径的上游
+变更仍需重新审查。
 
 刷新后的静态审计见
 [`c0311-h265-route.json`](../reports/c0311-h265-route.json)。它仍保持
