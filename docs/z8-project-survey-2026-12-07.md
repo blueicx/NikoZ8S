@@ -1,6 +1,6 @@
 # Nikon Z8 project merger survey
 
-Date: 2026-12-07
+Date: 2026-12-08
 
 ## Result
 
@@ -58,24 +58,23 @@ The experimental module is:
 - Real-camera verified by its author for dynamic S/M/L while preserving the
   native dynamic AF frame and assist points
 
-The current `a1` AF tail at `0x401dca14..0x401e2000` is entirely zero and has
-21,996 bytes free, so the module code itself fits. Five of the seven
-in-place patch sites are still stock in `a1`. The two shared mode-mask sites
-currently contain the single-point AF value `0x305A` and need `0x305E`.
-The display hook at `0x40380470` is also unchanged.
+The supplied file is a version-4 Fenestra container around a `WLMNAT1` image,
+while `04.16.a1` intentionally has no Fenestra core or `.wlm` loader. The
+container was decoded into 14 LZSS sections (`0x4e78` loaded bytes) and 23
+four-byte patch records.
 
-The blocker is semantic, not capacity. The supplied file is a version-4 Fenestra
-runtime module, while `04.16.a1` intentionally has no Fenestra core or `.wlm`
-loader. A safe merge requires:
+`04.16.d1` now implements the bounded Pure EL1 port:
 
-1. decode the module's code/data and relocation contract;
-2. move its display-append routine into the remaining Pure EL1 tail;
-3. apply the seven ordinary mode patches without overwriting the relocated AF
-   core/arena;
-4. bridge the native dynamic AF frame and assist-point list;
-5. verify all AF modes and persistence in whole-guest QEMU and on hardware.
+- D1-D6 accept Dynamic-area AF mode 2 at the publish, valid-type, request and
+  flags gates;
+- a 192-byte display-append fragment is relocated to `0x401dca20`;
+- the native dynamic frame and assist points remain in the original state path;
+- kind-7 detection records are appended through the stock list builder
+  `0x403805bc` and common tail `0x40380574`.
 
-This is a bounded port project, but it is not a drag-and-drop overlay.
+The unresolved D7 forced-seed write and module-only seed-injection hook remain
+excluded. Whole-guest QEMU and physical S/M/L, AF-ON timing, persistence and
+L-box granularity still require acceptance.
 
 ## NijiN overlap audit
 
@@ -100,8 +99,9 @@ loop caused by a settings-table count overrun; later builds remain experimental.
 
 ## Fenestra module projects
 
-Negative Auto, dynamic-area AF and the eight PIPA WLM releases depend on a
-Fenestra SDK runtime. The current r31 Pure EL1 design intentionally removed the
+Negative Auto and the eight PIPA WLM releases depend on a Fenestra SDK runtime.
+Dynamic-area AF has been ported to the native d1 line, while the original v4
+module remains SDK-dependent. The current r31 Pure EL1 design intentionally removed the
 module loader and its 200 KiB static RX region. Copying a `.wlm` file to the card
 therefore has no effect.
 

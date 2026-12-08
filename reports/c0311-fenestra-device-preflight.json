@@ -3,6 +3,7 @@
   "classification": "OFFLINE_PREFLIGHT_PASS_DEVICE_SAFETY_UNPROVEN",
   "identity": "04.16.g1",
   "af_identity": "04.16.a1",
+  "dynamic_af_identity": "04.16.d1",
   "artifacts": {
     "stock_c311": {
       "bytes": 99051117,
@@ -23,6 +24,10 @@
     "combined_af": {
       "bytes": 99099821,
       "sha256": "8594d09c710f33df956c1af7ca205c6d2dfa996c6f754e4b83b22c25aa33a3df"
+    },
+    "dynamic_af": {
+      "bytes": 99099821,
+      "sha256": "81f71eb89320ec8d296ddc3b822c2122d7b6fba85befc7794fe8b3c42beaf029"
     }
   },
   "upstreams": {
@@ -42,6 +47,15 @@
     "card_wav_staged_tests": 13,
     "camera_verified": false,
     "full_qemu": false
+  },
+  "dynamic_af_verification": {
+    "status": "STATIC_AND_PACKAGE_CHECKS_PASS",
+    "candidate_main_sha256": "51aff338259a8b72a942f3db63d88f91471d653fddab810931ed87d68a80ecb6",
+    "hook_site": "0x40380470",
+    "hook_cave": "0x401dca20",
+    "camera_verified": false,
+    "full_qemu": false,
+    "dynamic_area_camera_effect_proven": false
   },
   "pre_device_qualification": {
     "package_identity_and_integrity": "PASS",
@@ -78,7 +92,8 @@
     "staging": [
       "untouched Fenestra r31 base 04.16.p0",
       "combined NikoZ8S card-WAV and Gyro package 04.16.g1",
-      "combined relocated single-point AF, card-WAV and Gyro package 04.16.a1"
+      "combined relocated single-point AF, card-WAV and Gyro package 04.16.a1",
+      "dynamic-area AF S/M/L package 04.16.d1"
     ],
     "safe_bypass_modes": [
       "boot without a card",
@@ -92,7 +107,7 @@
     ],
     "pre_stock_rollback_condition": "Photo image area must be FX",
     "custom_audio_scope": "cat audio excluded; neutral WAV format probe only",
-    "whole_guest_inputs": "stock, p0, g1 and a1 simulation MAIN identities prepared",
+    "whole_guest_inputs": "stock, p0, g1, a1 and d1 simulation MAIN identities prepared",
     "whole_guest_runner": "tools/run_qemu_preflash_gate.py",
     "whole_guest_card_matrix": [
       "blank",

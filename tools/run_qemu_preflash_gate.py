@@ -3,7 +3,7 @@
 
 The gate extracts a local, simulation-only MAIN payload from each reviewed
 update package, then drives YCX81's interactive QEMU Lab through its localhost
-API.  It runs stock C 3.11 first, then Fenestra p0, g1 and a1.  Each custom
+API.  It runs stock C 3.11 first, then Fenestra p0, g1, a1 and d1.  Each custom
 stage checks a blank virtual card, SAFE.FLAG bypass and an active extension
 card.  Any boot, menu, unknown-MMIO or panic failure stops the sequence.
 
@@ -41,6 +41,10 @@ G1_PACKAGE = (
 A1_PACKAGE = (
     "work/z8-fenestra-r31/"
     "output-niko-r31-af-cardwav-gyro-final-wrapper/Z_8_0416.bin"
+)
+D1_PACKAGE = (
+    "work/z8-fenestra-r31/"
+    "output-niko-r31-dynaf-cardwav-gyro/Z_8_0416.bin"
 )
 QEMU_COMMIT = "34f6977ecfac3ceb642caff4dc927b695c2854a5"
 
@@ -96,6 +100,16 @@ STAGES: tuple[Stage, ...] = (
         "8594d09c710f33df956c1af7ca205c6d2dfa996c6f754e4b83b22c25aa33a3df",
         81_856_413,
         "ec213ffd44678e4f8125881f7def0eb81487bd29aa0dc009bb676998b658aa55",
+        ("blank", "safeflag", "nofenestra"),
+    ),
+    Stage(
+        "d1",
+        D1_PACKAGE,
+        "eg2070_0416d1.bi",
+        99_099_821,
+        "81f71eb89320ec8d296ddc3b822c2122d7b6fba85befc7794fe8b3c42beaf029",
+        81_856_413,
+        "51aff338259a8b72a942f3db63d88f91471d653fddab810931ed87d68a80ecb6",
         ("blank", "safeflag", "nofenestra"),
     ),
 )

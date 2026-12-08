@@ -1,8 +1,9 @@
 # NikoZ8S
 
 NikoZ8S 是一个面向 Nikon Z8 的个人、离线、可复现固件研究项目。项目同时维护
-官方 C 3.12 的 Gyro-only 线，以及基于 C 3.11 的 Fenestra / 单点 AF / 卡内
-WAV / Gyro 综合线。猫叫音色的选择与嵌入已按用户要求暂停。
+官方 C 3.12 的 Gyro-only 线，以及基于 C 3.11 的 Fenestra / 单点 AF /
+动态区域 AF S/M/L / 卡内 WAV / Gyro 综合线。猫叫音色的选择与嵌入已按用户
+要求暂停。
 
 > Nikon、Z8 及相关商标归其权利人所有。本项目与 Nikon 无隶属、赞助或背书关系。
 > 仓库不提供 Nikon 固件、解码后的完整组件、修改后固件或刷机工具。
@@ -115,16 +116,22 @@ WAV / Gyro 综合线。猫叫音色的选择与嵌入已按用户要求暂停。
   `0x401da000`、arena 移到 `0x401dac00`，文本、system dispatch、
   UI wait/poll 和 NFP Q3 均完成 bridge；完整包 SHA-256 为
   `8594d09c710f33df956c1af7ca205c6d2dfa996c6f754e4b83b22c25aa33a3df`
+- Fenestra r31 d1：`04.16.d1` 在 a1 上加入动态区域 AF S/M/L 的 D1–D6
+  模式门和 `0x40380470` 原生显示追加钩子；钩子重定位到 `0x401dca20`，
+  不采用尚未定论的 D7、种子注入和模块遥测写。完整包 SHA-256 为
+  `81f71eb89320ec8d296ddc3b822c2122d7b6fba85befc7794fe8b3c42beaf029`
 - YCX81 打包入口：图形工具中的 g1/a1 路线会检查
   `fenestra-z8` 与 `z8-qemu` 固定提交，调用离线构建器、独立验证器，
-  写入来源记录并生成包含 sidecar 的 ZIP
+  写入来源记录并生成包含 sidecar 的 ZIP；动态区域 AF d1 使用独立
+  `build_dynamic_af_profile.py` / `verify_dynamic_af_profile.py`
 - Fenestra 实机预检：原厂 C3.11/C3.12、r31 底座、`04.16.g1` 与
   `04.16.a1`、验证报告和上游提交均已核对；三阶段测试、独立恢复卡、
   `SAFE.FLAG` 安全旁路、停止条件与原厂恢复方案已生成。没有访问、刷写或
   写入实体相机
 - Z8 项目兼并复查：已核对 NijiN、Fenestra 插件分支、Negative Auto、
-  GoldJohnKing、Rust builder、Nikon-Pill 与 QEMU 项目。当前 a1 没有可直接
-  无冲突叠加的新项目；动态区域 AF S/M/L 是可静态移植的首选候选，详见
+  GoldJohnKing、Rust builder、Nikon-Pill 与 QEMU 项目。动态区域 AF S/M/L
+  已从 v4 `.wlm` 语义移植为 Pure EL1 d1 候选；其余项目没有可直接无冲突
+  叠加的新相机功能，详见
   [项目兼并矩阵](docs/z8-project-survey-2026-12-07.md)
 - 上机前资格与恢复边界：当前文件只达到 `STATIC_AND_PACKAGE_ONLY`，
   整机 QEMU 未运行；`SAFE.FLAG` 不能撤销已合入固件的 AF/Gyro 补丁。首次
@@ -141,6 +148,10 @@ WAV / Gyro 综合线。猫叫音色的选择与嵌入已按用户要求暂停。
   `27/27` 卡内 WAV ARM 集成、`13/13` staged I/O、33 个 AF hook、
   三路文本、共享 continuation 和 Gyro Unicorn 校验；尚未完成整机
   QEMU 与实体相机验收
+- Fenestra 动态区域 AF：`04.16.d1` 通过六门控、零计数 S/M/L 映射、
+  非零计数 kind 7 追加、列表构建器参数、临时 `R+0x14` 恢复、包回读、
+  CRC 和确定性重建。它仍只属于静态候选；真实动态框、辅助点共存、L 档
+  框粒度、持久化和 AF 稳定性均未在相机上验收
 - Gyro 共同限制：同帧 H.265 传递与真机效果尚未验收
 - 本地 `4.52V5` 工具保留经典 04.52 路线的 Gyro 第 ⑦ 项；包含四组上游功能、卡内 WAV 和
   单点 AF 的最大组合已通过确定性离线校验
@@ -166,6 +177,10 @@ python .\tools\audit_combined_loader.py `
   --json .\reports\c0312-combined-loader.json
 python .\tools\build_ycx81_profile.py --root 'D:\NIK' --check-only
 python .\tools\build_ycx81_af_profile.py --root 'D:\NIK' --check-only
+python .\tools\build_dynamic_af_profile.py --root 'D:\NIK' `
+  --output 'D:\NIK\work\z8-fenestra-r31\<fresh-output>\Z_8_0416.bin'
+python .\tools\verify_dynamic_af_profile.py --root 'D:\NIK' `
+  --candidate 'D:\NIK\work\z8-fenestra-r31\<fresh-output>\Z_8_0416.bin'
 python .\tools\fenestra_device_preflight.py --root 'D:\NIK' --write
 python .\tools\analyze_fenestra_af_overlap.py --root 'D:\NIK' `
   --json .\reports\c0311-fenestra-af-conflicts.json

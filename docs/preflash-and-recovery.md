@@ -17,7 +17,7 @@ will boot safely. The useful levels are:
 | Whole-guest QEMU | Application boot, menus, card files, input and power transitions on a model | Boot ROM, flash write, updater, CMOS/ISP, thermal and electrical faults |
 | Physical Nikon Z8 | The only evidence for update acceptance and hardware behavior | Long-term reliability without repeated testing |
 
-The current `04.16.a1` candidate passes the first four levels for the recorded
+The current `04.16.d1` candidate passes the first four levels for the recorded
 scope. `camera_verified=false` and `full_qemu=false` remain authoritative.
 
 ## Whole-guest QEMU
@@ -37,12 +37,13 @@ On a suitable disposable Linux environment, run this sequence:
 3. Boot Fenestra `04.16.p0`.
 4. Boot `04.16.g1`.
 5. Boot `04.16.a1`.
-6. For each image, use a new output directory and record the exact command,
+6. Boot `04.16.d1`.
+7. For each image, use a new output directory and record the exact command,
    image hash, screenshot, guest log and unknown-MMIO/panic counters.
-7. Exercise version display, photo/video menus, native S&Q, Live Photo, 3D LUT,
+8. Exercise version display, photo/video menus, native S&Q, Live Photo, 3D LUT,
    C64, card WAV, AF, Gyro, safe bypass, standby and cold boot.
-8. Inject malformed/missing card files and force allocation/I-O failure paths.
-9. Stop on any panic, unknown register, repeated reset, broken menu or persistent
+9. Inject malformed/missing card files and force allocation/I-O failure paths.
+10. Stop on any panic, unknown register, repeated reset, broken menu or persistent
    state corruption.
 
 The repository now provides the repeatable runner
@@ -50,7 +51,7 @@ The repository now provides the repeatable runner
 the setup and evidence layout in
 [`qemu-preflash-gate.md`](qemu-preflash-gate.md). It derives a simulation-only
 MAIN from each reviewed package, checks the exact MAIN hash and runs the same
-stock -> p0 -> g1 -> a1 sequence. Each custom stage also checks blank-card,
+stock -> p0 -> g1 -> a1 -> d1 sequence. Each custom stage also checks blank-card,
 `SAFE.FLAG` and active-card behavior through the upstream Lab API.
 
 On native Windows, use `--prepare-only` to verify and stage the QEMU inputs.
@@ -85,7 +86,7 @@ operation reversible:
 - If the camera is not already on official C 3.11, first install and verify the
   exact official C 3.11 package. A refusal or unstable boot stops the sequence
   before any custom image is tried.
-- Test in order: official C 3.11, upstream `04.16.p0`, then g1, then a1. One
+- Test in order: official C 3.11, upstream `04.16.p0`, then g1, a1 and d1. One
   failed gate stops the sequence.
 
 ## `SAFE.FLAG` limits
@@ -150,12 +151,12 @@ user-side recovery from an incomplete or corrupted boot flash.
 
 ## Current recommendation
 
-Do not present `04.16.a1` as ready for physical installation until a real
+Do not present `04.16.d1` as ready for physical installation until a real
 whole-guest QEMU run passes or the user explicitly accepts that the current
 qualification is only `STATIC_AND_PACKAGE_ONLY`.
 
 The first device test should use the untouched Fenestra `04.16.p0` base with
-extension-free first boot. Keep g1 and a1 as separate later stages.
+extension-free first boot. Keep g1, a1 and d1 as separate later stages.
 
 ## References
 

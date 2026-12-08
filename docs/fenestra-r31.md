@@ -213,6 +213,41 @@ python D:\NIK\NikoZ8S\tools\analyze_fenestra_af_overlap.py `
 包级通过不等于单点 AF 真机成功。实体相机仍需验证菜单、单点 AF 识别框、
 AF 小框共存、勾选刷新、重启持久化，以及 Fenestra/Q3 功能没有回归。
 
+## 动态区域 AF S/M/L 的 Pure EL1 移植
+
+South-Bridge 的动态区域 AF 原始实现是
+`af_detect-dynmode-v10.wlm`，SHA-256 为
+`3e16bfa60050d183f14b7912776cdf4cedfcabfcf06742ab477ff682ffd62d4b`。
+它使用旧版 Fenestra v4 容器和内部 `WLMNAT1` 原生镜像，不能直接放入 r31
+Pure EL1 包。
+
+`04.16.d1` 只移植已经由上游真机验证所支持的部分：
+
+- D1/D2/D3：三个 detection publish mask 接受 mode 2；
+- D4/D5：AF-23 valid-type 和 detection request gate 接受 mode 2；
+- D6：AF-14 flags merge；
+- 将 `0x40380470` 的原生动态 handler 尾部改为 192 字节追加片段，放在
+  `0x401dca20` 的零填充尾区。
+
+追加片段在无 detection record 时保留原生 S/M/L 框和辅助点，并映射 subtype
+1/2/3；有 record 时临时写 `R+0x14=5`，调用原厂 list builder
+`0x403805bc(R, count, 7, out)`，恢复字段后追加 kind 7 并返回
+`0x40380574`。
+
+未纳入 d1 的项目：
+
+- `0x40e2f7d8` 的 D7 forced seed write，必要性仍未确定；
+- `0x40db0b74` 的模块专用 seed injection hook；
+- Fenestra v4 模块写往私有遥测地址的调试记录；
+- 模块内的 producer 和单点 state 补丁，因为 a1 已使用 v36-lite 版本。
+
+`04.16.d1` 的包 SHA-256 为
+`81f71eb89320ec8d296ddc3b822c2122d7b6fba85befc7794fe8b3c42beaf029`，
+MAIN SHA-256 为
+`51aff338259a8b72a942f3db63d88f91471d653fddab810931ed87d68a80ecb6`。
+两次独立构建逐字节一致。动态 S/M/L 的真实识别框、辅助点共存、AF-ON
+时序、L 档框粒度和持久化仍需 QEMU 与实体相机验收。
+
 ## 验证
 
 - Fenestra 官方 CLI 从原厂 C 3.11 重建的 r31 黄金包 SHA-256 为

@@ -20,16 +20,16 @@ SPEC.loader.exec_module(GATE)
 
 class QemuPreflashGateTests(unittest.TestCase):
     def test_stage_order_and_card_modes_are_fixed(self) -> None:
-        self.assertEqual(GATE.STAGE_ORDER, ("stock", "p0", "g1", "a1"))
+        self.assertEqual(GATE.STAGE_ORDER, ("stock", "p0", "g1", "a1", "d1"))
         self.assertEqual(GATE.stage_by_key("stock").card_modes, ("blank",))
-        for key in ("p0", "g1", "a1"):
+        for key in ("p0", "g1", "a1", "d1"):
             self.assertEqual(
                 GATE.stage_by_key(key).card_modes,
                 ("blank", "safeflag", "nofenestra"),
             )
         self.assertEqual(
-            [stage.key for stage in GATE.selected_stages(["a1", "stock"])],
-            ["stock", "a1"],
+            [stage.key for stage in GATE.selected_stages(["d1", "stock"])],
+            ["stock", "d1"],
         )
 
     def test_fault_counters_must_remain_zero(self) -> None:

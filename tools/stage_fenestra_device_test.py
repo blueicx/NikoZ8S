@@ -23,6 +23,7 @@ from fenestra_device_preflight import PreflightError, inspect, sha256_file
 STAGE1 = "1-base-04.16.p0"
 STAGE2 = "2-combined-04.16.g1"
 STAGE3 = "3-af-04.16.a1"
+STAGE4 = "4-dynaf-04.16.d1"
 RECOVERY_C311 = "recovery-c311"
 RECOVERY_C312 = "recovery-c312"
 SAFE_PROBE = "safe-probe"
@@ -89,6 +90,7 @@ def stage(root: Path, output: Path) -> dict[str, object]:
     base_dir = output / STAGE1
     combined_dir = output / STAGE2
     af_dir = output / STAGE3
+    dynamic_dir = output / STAGE4
     recovery311_dir = output / RECOVERY_C311
     recovery312_dir = output / RECOVERY_C312
     safe_probe_dir = output / SAFE_PROBE
@@ -96,6 +98,7 @@ def stage(root: Path, output: Path) -> dict[str, object]:
         base_dir,
         combined_dir,
         af_dir,
+        dynamic_dir,
         recovery311_dir,
         recovery312_dir,
         safe_probe_dir,
@@ -109,6 +112,8 @@ def stage(root: Path, output: Path) -> dict[str, object]:
     (combined_dir / "CUSTOM_SOUND.activate-later").mkdir()
     (af_dir / "FENESTRA.activate-later").mkdir()
     (af_dir / "CUSTOM_SOUND.activate-later").mkdir()
+    (dynamic_dir / "FENESTRA.activate-later").mkdir()
+    (dynamic_dir / "CUSTOM_SOUND.activate-later").mkdir()
 
     base_method = link_or_copy(
         Path(artifacts["fenestra_base"]["path"]),
@@ -121,6 +126,10 @@ def stage(root: Path, output: Path) -> dict[str, object]:
     af_method = link_or_copy(
         Path(artifacts["combined_af"]["path"]),
         af_dir / "Z_8_0416.bin",
+    )
+    dynamic_method = link_or_copy(
+        Path(artifacts["dynamic_af"]["path"]),
+        dynamic_dir / "Z_8_0416.bin",
     )
     recovery_methods = {
         "stock_c311": link_or_copy(
@@ -138,6 +147,9 @@ def stage(root: Path, output: Path) -> dict[str, object]:
     )
     af_wav = write_test_wav(
         af_dir / "CUSTOM_SOUND.activate-later" / "Z8TEST.WAV"
+    )
+    dynamic_wav = write_test_wav(
+        dynamic_dir / "CUSTOM_SOUND.activate-later" / "Z8TEST.WAV"
     )
 
     record = {
@@ -171,6 +183,16 @@ def stage(root: Path, output: Path) -> dict[str, object]:
                 "first_boot_mode": "no FENESTRA or CUSTOM_SOUND",
                 "custom_sound_probe": af_wav,
                 "link_method": af_method,
+            },
+            "dynamic_af": {
+                "directory": str(dynamic_dir),
+                "package": artifacts["dynamic_af"],
+                "activation_folder": str(
+                    dynamic_dir / "FENESTRA.activate-later"
+                ),
+                "first_boot_mode": "no FENESTRA or CUSTOM_SOUND",
+                "custom_sound_probe": dynamic_wav,
+                "link_method": dynamic_method,
             },
         },
         "recovery": {
@@ -220,6 +242,10 @@ def stage(root: Path, output: Path) -> dict[str, object]:
         f"- `{STAGE3}/`: NikoZ8S 04.16.a1 combination with relocated "
         "single-point AF. Activate `FENESTRA.activate-later/` and "
         "`CUSTOM_SOUND.activate-later/` only after the bare image boots.\n"
+        f"- `{STAGE4}/`: NikoZ8S 04.16.d1 dynamic-area AF candidate. Activate "
+        "`FENESTRA.activate-later/` and `CUSTOM_SOUND.activate-later/` only "
+        "after the bare image boots. Verify dynamic S/M/L frames and assist "
+        "points alongside single-point AF.\n"
         f"- `{RECOVERY_C311}/`: one official C3.11 firmware file and nothing "
         "else in the root.\n"
         f"- `{RECOVERY_C312}/`: one official C3.12 firmware file and nothing "

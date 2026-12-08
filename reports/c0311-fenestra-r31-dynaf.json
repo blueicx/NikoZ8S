@@ -1,0 +1,79 @@
+{
+  "status": "STATIC_AND_PACKAGE_CHECKS_PASS",
+  "identity": "04.16.d1",
+  "base_identity": "04.16.a1",
+  "base_main_sha256": "ec213ffd44678e4f8125881f7def0eb81487bd29aa0dc009bb676998b658aa55",
+  "candidate_package_bytes": 99099821,
+  "candidate_package_sha256": "81f71eb89320ec8d296ddc3b822c2122d7b6fba85befc7794fe8b3c42beaf029",
+  "candidate_eg_sha256": "27d95eb7e2dfde2427e388fc22509832f00f0c4113824cd352a7b6be4b818510",
+  "candidate_main_sha256": "51aff338259a8b72a942f3db63d88f91471d653fddab810931ed87d68a80ecb6",
+  "build_id": "0xd7ad4fc0",
+  "sidecar_archive_bytes": 97655480,
+  "sidecar_archive_sha256": "11d1e81a3424e546efa64bd9cd772fe5263c70de538f5c833030f2edd8c40ee1",
+  "upstream_module_sha256": "3e16bfa60050d183f14b7912776cdf4cedfcabfcf06742ab477ff682ffd62d4b",
+  "patches": [
+    {
+      "name": "D1-publish-387a",
+      "site": "0x40db588c",
+      "old_word": "0x52870f41",
+      "new_word": "0x52870fc1"
+    },
+    {
+      "name": "D2-publish-385a",
+      "site": "0x40db58d0",
+      "old_word": "0x52870b49",
+      "new_word": "0x52870bc9"
+    },
+    {
+      "name": "D3-publish-301a",
+      "site": "0x40db5c28",
+      "old_word": "0x52860349",
+      "new_word": "0x528603c9"
+    },
+    {
+      "name": "D4-valid-type",
+      "site": "0x40f18de8",
+      "old_word": "0x52860b49",
+      "new_word": "0x52860bc9"
+    },
+    {
+      "name": "D5-request-gate",
+      "site": "0x40e3e698",
+      "old_word": "0x52860b4b",
+      "new_word": "0x52860bcb"
+    },
+    {
+      "name": "D6-flags-merge",
+      "site": "0x40f2cb34",
+      "old_word": "0x121f006a",
+      "new_word": "0x121f046a"
+    }
+  ],
+  "excluded_sites_unchanged": [
+    "0x40e2f7d8",
+    "0x40db0b74",
+    "0x40dff688",
+    "0x403852c4"
+  ],
+  "hook": {
+    "site": "0x40380470",
+    "cave": "0x401dca20",
+    "bytes": 192,
+    "sha256": "089e53fe12f06282d941d7ee4f0450c4668cd638cc4969fab1fcbc74143275b8",
+    "stock_list_builder": "0x403805bc",
+    "stock_common_tail": "0x40380574"
+  },
+  "unicorn": {
+    "zero_count_sml_mapping": "PASS",
+    "nonzero_builder_arguments": "PASS",
+    "temporary_r14_restore": "PASS",
+    "kind_7_append": "PASS"
+  },
+  "deterministic_rebuild": "PASS",
+  "package_readback": "PASS",
+  "crc16": "PASS",
+  "single_point_af_baseline_preserved": true,
+  "camera_verified": false,
+  "full_qemu": false,
+  "dynamic_area_camera_effect_proven": false
+}

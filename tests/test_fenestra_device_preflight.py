@@ -55,6 +55,7 @@ class FenestraDevicePreflightTests(unittest.TestCase):
                 "fenestra_base": artifact(Path("base.bin"), "base", b"base"),
                 "combined": artifact(Path("combined.bin"), "combined", b"combined"),
                 "combined_af": artifact(Path("combined-af.bin"), "combined AF", b"combined-af"),
+                "dynamic_af": artifact(Path("dynamic-af.bin"), "dynamic AF", b"dynamic-af"),
             },
             "pre_device_qualification": {
                 "qualification_level": "STATIC_AND_PACKAGE_ONLY",
@@ -78,6 +79,8 @@ class FenestraDevicePreflightTests(unittest.TestCase):
         self.assertIn("第一阶段：只验证 YCX81 r31 底座", plan)
         self.assertIn("第二阶段：验证 g1 `04.16.g1`", plan)
         self.assertIn("第三阶段：验证 a1 `04.16.a1`", plan)
+        self.assertIn("第四阶段：验证 d1 `04.16.d1`", plan)
+        self.assertIn("动态区域 AF S、M、L", plan)
         self.assertIn("SAFE.FLAG", plan)
         self.assertIn("图像区域** 设为 **FX", plan)
         self.assertIn("原厂 C 3.12 恢复输入", plan)
@@ -98,6 +101,7 @@ class FenestraDevicePreflightTests(unittest.TestCase):
             "b1abf5553aa2d175ad3d76609f8cd19e3aa5c63b",
         )
         self.assertEqual(PREFLIGHT.AF_IDENTITY, "04.16.a1")
+        self.assertEqual(PREFLIGHT.DYNAMIC_IDENTITY, "04.16.d1")
 
     def test_evidence_template_starts_unverified(self) -> None:
         report = {
@@ -105,6 +109,7 @@ class FenestraDevicePreflightTests(unittest.TestCase):
                 "fenestra_base": {"sha256": "base"},
                 "combined": {"sha256": "combined"},
                 "combined_af": {"sha256": "combined-af"},
+                "dynamic_af": {"sha256": "dynamic-af"},
             }
         }
         template = PREFLIGHT.evidence_template(report)
@@ -121,6 +126,7 @@ class FenestraDevicePreflightTests(unittest.TestCase):
         self.assertEqual(template["expected_packages"]["base"], "base")
         self.assertEqual(template["expected_packages"]["g1"], "combined")
         self.assertEqual(template["expected_packages"]["a1"], "combined-af")
+        self.assertEqual(template["expected_packages"]["d1"], "dynamic-af")
 
 
 if __name__ == "__main__":

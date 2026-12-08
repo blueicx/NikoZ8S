@@ -33,6 +33,14 @@
       "first_boot_mode": "no FENESTRA or CUSTOM_SOUND",
       "single_point_af": true,
       "neutral_sound_probe": "CUSTOM_SOUND.activate-later/Z8TEST.WAV"
+    },
+    "dynamic_af": {
+      "identity": "04.16.d1",
+      "package_sha256": "81f71eb89320ec8d296ddc3b822c2122d7b6fba85befc7794fe8b3c42beaf029",
+      "activation_folder": "FENESTRA.activate-later/",
+      "first_boot_mode": "no FENESTRA or CUSTOM_SOUND",
+      "dynamic_area_af_sml": true,
+      "neutral_sound_probe": "CUSTOM_SOUND.activate-later/Z8TEST.WAV"
     }
   },
   "recovery": {

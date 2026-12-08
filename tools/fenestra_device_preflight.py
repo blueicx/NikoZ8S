@@ -22,6 +22,7 @@ QEMU_COMMIT = "34f6977ecfac3ceb642caff4dc927b695c2854a5"
 AF_COMMIT = "b1abf5553aa2d175ad3d76609f8cd19e3aa5c63b"
 COMBINED_IDENTITY = "04.16.g1"
 AF_IDENTITY = "04.16.a1"
+DYNAMIC_IDENTITY = "04.16.d1"
 
 
 @dataclass(frozen=True)
@@ -68,6 +69,14 @@ ARTIFACTS = (
         "Fenestra r31 with relocated AF, card-WAV and Gyro",
         99_099_821,
         "8594d09c710f33df956c1af7ca205c6d2dfa996c6f754e4b83b22c25aa33a3df",
+    ),
+    ArtifactSpec(
+        "dynamic_af",
+        "work/z8-fenestra-r31/"
+        "output-niko-r31-dynaf-cardwav-gyro/Z_8_0416.bin",
+        "Pure EL1 dynamic-area AF S/M/L candidate",
+        99_099_821,
+        "81f71eb89320ec8d296ddc3b822c2122d7b6fba85befc7794fe8b3c42beaf029",
     ),
 )
 
@@ -146,6 +155,9 @@ def inspect(root: Path) -> dict[str, object]:
         root
         / "work/z8-fenestra-r31/output-niko-r31-af-cardwav-gyro-final-wrapper"
     )
+    dynamic_dir = (
+        root / "work/z8-fenestra-r31/output-niko-r31-dynaf-cardwav-gyro"
+    )
     base_dir = root / "work/z8-fenestra-r31/from-stock"
 
     base_manifest = load_json(base_dir / "manifest.json")
@@ -155,6 +167,8 @@ def inspect(root: Path) -> dict[str, object]:
     af_manifest = load_json(af_dir / "manifest.json")
     af_verification = load_json(af_dir / "verification.json")
     af_integration = load_json(af_dir / "ycx81-af-integration.json")
+    dynamic_manifest = load_json(dynamic_dir / "manifest.json")
+    dynamic_verification = load_json(dynamic_dir / "verification.json")
 
     if base_manifest.get("output_sha256") != ARTIFACTS[2].expected_sha256:
         raise PreflightError("Fenestra base manifest does not match the golden hash")
@@ -180,6 +194,15 @@ def inspect(root: Path) -> dict[str, object]:
         raise PreflightError("AF card-WAV ARM integration receipt is missing")
     if af_integration.get("card_wav_validation", {}).get("staged_tests") != 13:
         raise PreflightError("AF card-WAV staged regression receipt is missing")
+    if dynamic_manifest.get("identity") != DYNAMIC_IDENTITY:
+        raise PreflightError("Dynamic AF manifest identity is not 04.16.d1")
+    dynamic_spec = next(spec for spec in ARTIFACTS if spec.key == "dynamic_af")
+    if dynamic_manifest.get("output_sha256") != dynamic_spec.expected_sha256:
+        raise PreflightError("Dynamic AF manifest does not match the candidate")
+    if dynamic_verification.get("status") != "STATIC_AND_PACKAGE_CHECKS_PASS":
+        raise PreflightError("Dynamic AF package verification did not pass")
+    if dynamic_verification.get("dynamic_area_camera_effect_proven") is not False:
+        raise PreflightError("Dynamic AF verification overstates camera evidence")
 
     fenestra_repo = root / "external/fenestra-z8"
     qemu_repo = root / "external/YCX81-z8-qemu"
@@ -204,6 +227,7 @@ def inspect(root: Path) -> dict[str, object]:
         "root": str(root),
         "identity": COMBINED_IDENTITY,
         "af_identity": AF_IDENTITY,
+        "dynamic_af_identity": DYNAMIC_IDENTITY,
         "artifacts": artifacts,
         "upstreams": {
             "fenestra-z8": {
@@ -239,6 +263,20 @@ def inspect(root: Path) -> dict[str, object]:
             "card_wav_staged_tests": af_integration["card_wav_validation"]["staged_tests"],
             "camera_verified": False,
             "full_qemu": False,
+        },
+        "dynamic_af_verification": {
+            "status": dynamic_verification["status"],
+            "candidate_package_sha256": dynamic_verification[
+                "candidate_package_sha256"
+            ],
+            "candidate_main_sha256": dynamic_verification[
+                "candidate_main_sha256"
+            ],
+            "hook_site": dynamic_verification["hook_site"],
+            "hook_cave": dynamic_verification["hook_cave"],
+            "camera_verified": False,
+            "full_qemu": False,
+            "dynamic_area_camera_effect_proven": False,
         },
         "pre_device_qualification": {
             "package_identity_and_integrity": "PASS",
@@ -287,7 +325,8 @@ def render_plan(report: dict[str, object]) -> str:
     base = _require_mapping(artifacts["fenestra_base"], "fenestra_base")
     combined = _require_mapping(artifacts["combined"], "combined")
     combined_af = _require_mapping(artifacts["combined_af"], "combined_af")
-    return f"""# Nikon Z8 Fenestra r31、04.16.g1、04.16.a1 上机前测试、首次安全启动与恢复方案
+    dynamic_af = _require_mapping(artifacts["dynamic_af"], "dynamic_af")
+    return f"""# Nikon Z8 Fenestra r31、04.16.g1、04.16.a1、04.16.d1 上机前测试、首次安全启动与恢复方案
 
 状态：离线预检通过；尚未连接、写入或刷入任何相机。此文件不是设备写入授权。
 
@@ -304,6 +343,7 @@ def render_plan(report: dict[str, object]) -> str:
 | 第一阶段底座 `04.16.p0` | `{base['path']}` | {base['bytes']} | `{base['sha256']}` |
 | 第二阶段 g1 回归 `{COMBINED_IDENTITY}` | `{combined['path']}` | {combined['bytes']} | `{combined['sha256']}` |
 | 第三阶段 a1 最终 `04.16.a1` | `{combined_af['path']}` | {combined_af['bytes']} | `{combined_af['sha256']}` |
+| 第四阶段 d1 动态区域 AF | `{dynamic_af['path']}` | {dynamic_af['bytes']} | `{dynamic_af['sha256']}` |
 
 组合包的静态/包级验证状态为 `STATIC_AND_PACKAGE_CHECKS_PASS`，但
 `camera_verified=false`、`full_qemu=false`，同帧 H.265 传递仍未证明。
@@ -453,6 +493,27 @@ C 3.11、无法启动或不稳定，立即停止，不进入任何自定义固�
 8. 对比 g1 与 a1 的同场景 H.265 录像，确认 AF/Q3 合并没有引入停止、
    绿帧、冻结、裁切或明显帧率回归。
 
+## 第四阶段：验证 d1 `04.16.d1`
+
+1. 删除 a1 升级文件，将 `FENESTRA/` 和 `CUSTOM_SOUND/` 移出卡根目录，再将
+   `{dynamic_af['path']}` 放入根目录更新。
+2. 更新后删除升级 `.bin`。先在无 `FENESTRA/` 状态安全启动两次，确认照片与
+   视频取景正常。
+3. 恢复 `FENESTRA/` 和中性 WAV 探针，重复单点 AF、C1、照片、H.265 和 S&Q
+   回归。
+4. 分别选择动态区域 AF S、M、L，让人员主体进入和离开画面：
+   - 原生动态 AF 框和辅助点必须保留；
+   - 识别框必须随主体出现和消失；
+   - 单点 AF 双框、C1 原生识别框必须继续正常；
+   - S/M 使用眼部级框，L 若显示面部级框则记录为上游未解决问题，不擅自判定
+     失败。
+5. 执行 AF-ON 按下/释放、半按快门、单拍和连拍，确认无卡死、红框、对焦漂移
+   或辅助点消失。
+6. 切换照片/视频、菜单、回放和待机唤醒，确认动态 AF 补丁没有影响原生 AF
+   与 Fenestra/Q3 路径。
+7. d1 只新增六个模式门和 `0x40380470` 显示追加钩子；若基础启动、单点 AF 或
+   原生动态框任一回归，立即回退到已通过的 a1 阶段。
+
 ## 必须立即停止的条件
 
 - 升级器拒绝包、版本身份异常、反复启动、黑屏、卡死、异响或异常发热；
@@ -551,6 +612,7 @@ def evidence_template(report: dict[str, object]) -> dict[str, object]:
             "base": artifacts["fenestra_base"]["sha256"],
             "g1": artifacts["combined"]["sha256"],
             "a1": artifacts["combined_af"]["sha256"],
+            "d1": artifacts["dynamic_af"]["sha256"],
         },
         "card": None,
         "image_area_before_test": None,

@@ -1,11 +1,12 @@
 {
   "status": "QEMU_INPUTS_PREPARED_NOT_RUN",
-  "verified_on": "2026-12-07",
+  "verified_on": "2026-12-08",
   "ordered_stages": [
     "stock",
     "p0",
     "g1",
-    "a1"
+    "a1",
+    "d1"
   ],
   "upstreams": {
     "YCX81/fenestra-z8": "a2bd99b4fb63e370a127e4b5fc690d20d4239420",
@@ -27,6 +28,10 @@
     "a1": {
       "bytes": 99099821,
       "sha256": "8594d09c710f33df956c1af7ca205c6d2dfa996c6f754e4b83b22c25aa33a3df"
+    },
+    "d1": {
+      "bytes": 99099821,
+      "sha256": "81f71eb89320ec8d296ddc3b822c2122d7b6fba85befc7794fe8b3c42beaf029"
     }
   },
   "derived_qemu_main": {
@@ -45,6 +50,10 @@
     "a1": {
       "bytes": 81856413,
       "sha256": "ec213ffd44678e4f8125881f7def0eb81487bd29aa0dc009bb676998b658aa55"
+    },
+    "d1": {
+      "bytes": 81856413,
+      "sha256": "51aff338259a8b72a942f3db63d88f91471d653fddab810931ed87d68a80ecb6"
     }
   },
   "card_matrix": {
@@ -62,6 +71,11 @@
       "nofenestra"
     ],
     "a1": [
+      "blank",
+      "safeflag",
+      "nofenestra"
+    ],
+    "d1": [
       "blank",
       "safeflag",
       "nofenestra"

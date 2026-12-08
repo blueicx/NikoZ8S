@@ -6,7 +6,8 @@
 1. 原厂 C 3.11；
 2. Fenestra r31 `04.16.p0`；
 3. NikoZ8S `04.16.g1`；
-4. NikoZ8S `04.16.a1`。
+4. NikoZ8S `04.16.a1`；
+5. NikoZ8S 动态区域 AF `04.16.d1`。
 
 原厂级使用空白虚拟卡。每个自定义级依次使用：
 
@@ -46,6 +47,7 @@ powershell -NoProfile -File D:\NIK\NikoZ8S\tools\run_qemu_preflash_gate.ps1 `
 | p0 | 81,807,709 | `34ab1a4d092601ce8db1abd3220200e6d7bb481e1d6a32c2dc63c28869e31609` |
 | g1 | 81,856,413 | `f51fa43c4e01ead88e54b48c53f2c70a43d7164b4de3ebafe8bbcea0d675ebdf` |
 | a1 | 81,856,413 | `ec213ffd44678e4f8125881f7def0eb81487bd29aa0dc009bb676998b658aa55` |
+| d1 | 81,856,413 | `51aff338259a8b72a942f3db63d88f91471d653fddab810931ed87d68a80ecb6` |
 
 这些 `MAIN` 不是 Nikon 更新包，也不能刷入相机。
 

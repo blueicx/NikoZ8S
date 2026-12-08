@@ -30,6 +30,15 @@ class FenestraDeviceStageTests(unittest.TestCase):
             names,
             {"recovery-c311", "recovery-c312", "safe-probe"},
         )
+        self.assertEqual(
+            {STAGE.STAGE1, STAGE.STAGE2, STAGE.STAGE3, STAGE.STAGE4},
+            {
+                "1-base-04.16.p0",
+                "2-combined-04.16.g1",
+                "3-af-04.16.a1",
+                "4-dynaf-04.16.d1",
+            },
+        )
 
     def test_neutral_wav_has_required_camera_format(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

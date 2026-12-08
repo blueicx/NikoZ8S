@@ -18,6 +18,7 @@ on a physical camera.
 | Classic 04.52 maximum | official Nikon C 3.11 | `04.52.z2` | `work/z8-c0311-gyro/output-integrated/gyro-meow-full-final/Z_8_0452.bin` | `566a17b50c2796ccba638e08376ea47f899871e9f6cb565f034fcdfc027035b6` | all four NFP groups, single-point AF, card WAV, Gyro | Fenestra Live Photo, FilmSim/HDF, 3D LUT, C64, portrait fixes, native S&Q |
 | Fenestra r31 g1 baseline | official Nikon C 3.11 | `04.16.g1` | `work/z8-fenestra-r31/output-niko-r31-ycx81-profile-final-v2/Z_8_0416.bin` | `761c97a82f5ae8b0f008a584b95802cfbd58e3766961cf9ccf57dcf6d5777d71` | all four relocated NFP groups, Live Photo, FilmSim/HDF/grain, 3D LUT, C64, portrait OSD/histogram, native S&Q, USB PTP, card WAV, Gyro | single-point AF |
 | Fenestra r31 + AF | official Nikon C 3.11 | `04.16.a1` | `work/z8-fenestra-r31/output-niko-r31-af-cardwav-gyro-final-wrapper/Z_8_0416.bin` | `8594d09c710f33df956c1af7ca205c6d2dfa996c6f754e4b83b22c25aa33a3df` | g1 plus relocated v36-lite single-point AF and Fenestra/Q3 bridges | physical camera acceptance |
+| Fenestra r31 + AF + dynamic S/M/L | official Nikon C 3.11 | `04.16.d1` | `work/z8-fenestra-r31/output-niko-r31-dynaf-cardwav-gyro/Z_8_0416.bin` | `81f71eb89320ec8d296ddc3b822c2122d7b6fba85befc7794fe8b3c42beaf029` | a1 plus D1-D6 dynamic-area gates and a native display-append hook | D7, seed injection, physical AF acceptance |
 
 The C 3.11 Fenestra base is:
 
@@ -43,6 +44,9 @@ USB diagnostics. Use **`04.16.a1`** when single-point AF is required as well.
 The a1 package relocates the 9,152-byte AF core/arena pair into the zeroed
 32 KiB Fenestra linker tail, preserves their internal PC-relative
 displacements, and bridges the text, system-dispatch, UI and NFP Q3 paths.
+Use **`04.16.d1`** for the first Dynamic-area AF S/M/L candidate. It adds only
+the six reviewed mode gates and a 192-byte relocated display-append fragment;
+the unresolved forced-seed and seed-injection changes remain excluded.
 
 ## Evidence boundaries
 
@@ -53,6 +57,9 @@ displacements, and bridges the text, system-dispatch, UI and NFP Q3 paths.
   device boot.
 - Static package verification and Unicorn execution do not prove same-frame
   Gyro-to-H.265 routing, recorded-pixel change, DAC gain or physical stability.
+- The d1 hook passes bounded Unicorn execution for zero/nonzero detection
+  counts, but that does not prove the native camera menu, live AF scheduling,
+  assist-point rendering, AF-ON timing or L-box granularity.
 - `YCX81/z8-qemu` is a host-side verification reference. It is not a firmware
   component and `full_qemu=false` applies to the NikoZ8S combined candidate.
 - The three real-cat review families are not embedded in any package. Final
