@@ -22,9 +22,9 @@ from typing import Iterable
 
 
 FENESTRA_REPO = Path("external/fenestra-z8")
-FENESTRA_COMMIT = "a2bd99b4fb63e370a127e4b5fc690d20d4239420"
+FENESTRA_COMMIT = "ee81d1801940205261907556d4a2089361e65a97"
 QEMU_REPO = Path("external/YCX81-z8-qemu")
-QEMU_COMMIT = "34f6977ecfac3ceb642caff4dc927b695c2854a5"
+QEMU_COMMIT = "d371ead7b3804a90342a6b57bc5bc3d55124ab62"
 FENESTRA_BUILDER = FENESTRA_REPO / "research/z8-live/nfp-builder"
 NIKO_BUILD = Path("work/z8-fenestra-r31/build_niko_fenestra_c311.py")
 NIKO_VERIFY = Path("work/z8-fenestra-r31/verify_niko_fenestra_c311.py")

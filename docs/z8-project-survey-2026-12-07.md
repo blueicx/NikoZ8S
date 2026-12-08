@@ -29,7 +29,7 @@ additional firmware features.
 | Project | Latest observed revision | License | What is new | Merger decision |
 |---|---|---|---|---|
 | [XinmiaoZhao/NikonFirmwarePatch](https://github.com/XinmiaoZhao/NikonFirmwarePatch) | `8ef50cbc30fce8a0633eed94e04a4a051d036e07` | GPL-3.0-only | Open-gate N-RAW, ProRes/H.265, Log, HEIF/crops, pixel shift, RAW pre-capture | Already included through Fenestra r31 |
-| [YCX81/fenestra-z8](https://github.com/YCX81/fenestra-z8) | `a2bd99b4fb63e370a127e4b5fc690d20d4239420` | CC BY-NC-SA 4.0 plus photography exception | r31 Pure EL1 native feature set | Current base |
+| [YCX81/fenestra-z8](https://github.com/YCX81/fenestra-z8) | `ee81d1801940205261907556d4a2089361e65a97` | CC BY-NC-SA 4.0 plus photography exception | r31 Pure EL1 native feature set; latest commit changes English documentation/screenshots only | Current base |
 | [South-Bridge/z8-single-point-subject-detection](https://github.com/South-Bridge/z8-single-point-subject-detection) | `b1abf5553aa2d175ad3d76609f8cd19e3aa5c63b` | GPL-3.0 | Single-point AF is integrated; dynamic-area S/M/L remains module-only | Static port candidate |
 | [Ackermancxy/z8-negative-auto](https://github.com/Ackermancxy/z8-negative-auto) | `0f0373b68719043be81b532b93d35d98f31efdfb` | MIT source; SDK remains CC BY-NC-SA | Film-base sampling, negative inversion, 3D LUT generation/preview, JPEG crop and LUT manager | Additive, but requires a Fenestra SDK build or a native Pure EL1 port |
 | [A2Sumie/NijiN](https://github.com/A2Sumie/NijiN) | `c2b5a75cd902f18c86c57b7b4e0e56dd1e1805a6` | GPL-3.0-only | Alternative pre-capture pipeline, empty custom menu group, NEF preview/metadata experiments, bit-depth groundwork | Do not merge; unsafe and heavily conflicting |
@@ -41,11 +41,32 @@ additional firmware features.
 | [xyl-g/Nikon-Pill](https://github.com/xyl-g/Nikon-Pill) | `353046005ff448bf65e8a769f3e377bcd4684759` | GPL-3.0 | SwiftUI/WinUI/Rust build front end for NFP and Fenestra | UI/tooling only; no new camera feature |
 | [icxnc1/nikon-z8-rust-builder](https://github.com/icxnc1/nikon-z8-rust-builder) | `ef4ea743aa9f78f6ccf2ffe42342d78a055562b5` | GPL-3.0-only | Native NFP builder; Night RAW/HDR research | Night modes are not implemented in installable firmware |
 | [WonderLantern/z8-qemu](https://github.com/WonderLantern/z8-qemu) | `d50b07dbaeebae45b2cff936e5bfcd85251ac1fd` | external project terms | Host-side Z8 model | Verification tool, never a camera package |
-| [YCX81/z8-qemu](https://github.com/YCX81/z8-qemu) | `34f6977ecfac3ceb642caff4dc927b695c2854a5` | external project terms | Whole-guest and raw/live-view models | Host-side verification only |
+| [YCX81/z8-qemu](https://github.com/YCX81/z8-qemu) | `d371ead7b3804a90342a6b57bc5bc3d55124ab62` | external project terms | Whole-guest and raw/live-view models; latest commit changes English documentation/screenshots only | Host-side verification only |
 | [RdWing/z8-qemu](https://github.com/RdWing/z8-qemu) | `d50b07dbaeebae45b2cff936e5bfcd85251ac1fd` | external project terms | Audio/descriptor/emulation research | Host-side reference only |
-| [WonderLantern/wonder-lantern-z30](https://github.com/WonderLantern/wonder-lantern-z30) | `53fb37ddf25782304e59ebaaa471198460cca1a2` | project terms | Latest changes fix portrait, low-battery, zoom, LUT preview, focus lock and i-menu badges; the Gyro reference path is unchanged | No rebuild required for the current stock-Gyro matrix gain |
+| [WonderLantern/wonder-lantern-z30](https://github.com/WonderLantern/wonder-lantern-z30) | `4a1cf2db97dbd764cacf6a391b78cc603cbf70ba` | project terms | Adds a Z30 C 1.20 card Mod SDK, Core API, Crash-Loop Guard and USB Mod sync; the Gyro reference path is unchanged | Architecture reference only: Z30/Zfc/Z50-specific, not a direct Z8 firmware merge |
 | [xtresno/z8-wifi-drop](https://github.com/xtresno/z8-wifi-drop) | `42f8e782e1da5bb71a2491ae2e006bfae1a943dd` | repository terms | Wi-Fi photo download to a computer | External utility; no firmware merge |
 | [Ivan-mato/nikon-z8-halfpress-raw-precapture](https://github.com/Ivan-mato/nikon-z8-halfpress-raw-precapture) | `205fd05f9ebae87c6171d756f358f81ad949b6c2` | repository terms | QEMU-only half-press NEF prototype | Subsumed by the NFP pre-capture group and unverified on hardware |
+
+## 2026-12-08 upstream refresh
+
+- `YCX81/fenestra-z8` moved from `a2bd99b` to `ee81d18`. The only change is
+  English README/docs screenshots plus their inventory entries; no
+  camera-side build or payload file changed.
+- `YCX81/z8-qemu` moved from `34f6977` to `d371ead`. The only change is
+  English documentation/screenshots and publication-audit metadata; no QEMU
+  model or host binary is packaged.
+- `WonderLantern/wonder-lantern-z30` moved from `53fb37d` to `4a1cf2d`.
+  It adds a Z30 C 1.20 card-side Core API/Mod SDK, Crash-Loop Guard,
+  declarative menus, USB Mod transfer and a regression runner. The architecture
+  document explicitly targets Z30/Zfc/Z50, and `docs/gyro-evr.md` is unchanged.
+  This is useful design evidence for future card-side modularization, not a
+  binary or patch set that can be overlaid on Z8 C 3.11 Pure EL1.
+- South-Bridge AF, NikonFirmwarePatch and RdWing `z8-qemu` remained at their
+  reviewed commits.
+
+The existing g1/a1/d1 package hashes remain valid because the two YCX81 updates
+do not change package-producing code. The build wrappers now pin the new
+docs-only commits so a clean checkout passes the reviewed-source gate.
 
 ## Dynamic-area AF port
 

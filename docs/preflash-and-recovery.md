@@ -162,6 +162,6 @@ extension-free first boot. Keep g1, a1 and d1 as separate later stages.
 
 - [Nikon Z8 C 3.12 download and update instructions](https://downloadcenter.nikonimglib.com/en/download/fw/608.html)
 - [Nikon Japan: Z8 update methods and USB limitation](https://nij.nikon.com/support/faq/products/article?articleNo=000066732)
-- [Fenestra module/runtime boundaries](https://github.com/YCX81/fenestra-z8/blob/a2bd99b4fb63e370a127e4b5fc690d20d4239420/docs/architecture.md)
-- [YCX81 z8-qemu build requirements](https://github.com/YCX81/z8-qemu/blob/34f6977ecfac3ceb642caff4dc927b695c2854a5/docs/build.md)
+- [Fenestra module/runtime boundaries](https://github.com/YCX81/fenestra-z8/blob/ee81d1801940205261907556d4a2089361e65a97/docs/architecture.md)
+- [YCX81 z8-qemu build requirements](https://github.com/YCX81/z8-qemu/blob/d371ead7b3804a90342a6b57bc5bc3d55124ab62/docs/build.md)
 - [NijiN V10 boot-loop post-mortem](https://github.com/A2Sumie/NijiN/blob/c2b5a75cd902f18c86c57b7b4e0e56dd1e1805a6/docs/risks.md)

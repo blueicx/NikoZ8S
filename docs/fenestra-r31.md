@@ -6,11 +6,11 @@
 不应直接打进相机固件。它配套的
 [`YCX81/fenestra-z8`](https://github.com/YCX81/fenestra-z8) 才包含相机端补丁和
 离线构建器。本项目已从后者提交
-`a2bd99b4fb63e370a127e4b5fc690d20d4239420` 的
+`ee81d1801940205261907556d4a2089361e65a97` 的
 `V71.7-r31 live-filmsim-nofenestra` 生成一个组合候选。
 
 `z8-qemu` 固定检查到提交
-`34f6977ecfac3ceb642caff4dc927b695c2854a5`。它是
+`d371ead7b3804a90342a6b57bc5bc3d55124ab62`。它是
 `04.16` 相机包的上游仿真与验证参考，不是固件运行组件。
 
 当前本地产物：

@@ -29,11 +29,11 @@ class Ycx81ProfileTests(unittest.TestCase):
     def test_profile_pins_the_reviewed_upstreams(self) -> None:
         self.assertEqual(
             PROFILE.FENESTRA_COMMIT,
-            "a2bd99b4fb63e370a127e4b5fc690d20d4239420",
+            "ee81d1801940205261907556d4a2089361e65a97",
         )
         self.assertEqual(
             PROFILE.QEMU_COMMIT,
-            "34f6977ecfac3ceb642caff4dc927b695c2854a5",
+            "d371ead7b3804a90342a6b57bc5bc3d55124ab62",
         )
 
     def test_inspect_marks_qemu_as_verification_only(self) -> None:

@@ -4,8 +4,8 @@
   "camera_verified": false,
   "full_qemu": false,
   "upstreams": {
-    "fenestra-z8": "a2bd99b4fb63e370a127e4b5fc690d20d4239420",
-    "YCX81/z8-qemu": "34f6977ecfac3ceb642caff4dc927b695c2854a5",
+    "fenestra-z8": "ee81d1801940205261907556d4a2089361e65a97",
+    "YCX81/z8-qemu": "d371ead7b3804a90342a6b57bc5bc3d55124ab62",
     "z8-single-point-subject-detection": "b1abf5553aa2d175ad3d76609f8cd19e3aa5c63b"
   },
   "stock_package_sha256": "d67413c2ede6b9ce8887175f20700bd9fbad2a973a4820968c45503d15d80d96",

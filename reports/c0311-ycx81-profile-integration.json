@@ -4,11 +4,11 @@
   "identity": "04.16.g1",
   "upstreams": {
     "fenestra-z8": {
-      "commit": "a2bd99b4fb63e370a127e4b5fc690d20d4239420",
+      "commit": "ee81d1801940205261907556d4a2089361e65a97",
       "role": "camera-side overlay and offline builder"
     },
     "YCX81/z8-qemu": {
-      "commit": "34f6977ecfac3ceb642caff4dc927b695c2854a5",
+      "commit": "d371ead7b3804a90342a6b57bc5bc3d55124ab62",
       "role": "host-side emulator and verification reference",
       "packaged_into_firmware": false
     }

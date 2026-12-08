@@ -131,8 +131,10 @@ NikoZ8S 是一个面向 Nikon Z8 的个人、离线、可复现固件研究项�
   写入实体相机
 - Z8 项目兼并复查：已核对 NijiN、Fenestra 插件分支、Negative Auto、
   GoldJohnKing、Rust builder、Nikon-Pill 与 QEMU 项目。动态区域 AF S/M/L
-  已从 v4 `.wlm` 语义移植为 Pure EL1 d1 候选；其余项目没有可直接无冲突
-  叠加的新相机功能，详见
+  已从 v4 `.wlm` 语义移植为 Pure EL1 d1 候选。2026-12-08 再次复查时，
+  YCX81 的两个新提交只改英文文档/截图，WonderLantern 的新提交则是 Z30
+  专用卡上 Mod SDK，不能直接写入 Z8 包；其余项目没有可直接无冲突叠加的
+  新相机功能，详见
   [项目兼并矩阵](docs/z8-project-survey-2026-12-07.md)
 - 上机前资格与恢复边界：当前文件只达到 `STATIC_AND_PACKAGE_ONLY`，
   整机 QEMU 未运行；`SAFE.FLAG` 不能撤销已合入固件的 AF/Gyro 补丁。首次

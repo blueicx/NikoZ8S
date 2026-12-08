@@ -46,7 +46,7 @@ D1_PACKAGE = (
     "work/z8-fenestra-r31/"
     "output-niko-r31-dynaf-cardwav-gyro/Z_8_0416.bin"
 )
-QEMU_COMMIT = "34f6977ecfac3ceb642caff4dc927b695c2854a5"
+QEMU_COMMIT = "d371ead7b3804a90342a6b57bc5bc3d55124ab62"
 
 
 @dataclass(frozen=True)

@@ -581,7 +581,7 @@
     "limitation": "The QEMU model retains configuration and functional source pixels; it does not emulate Nikon's physical transform arithmetic."
   },
   "local_repository_heads": {
-    "wonder-lantern-z30": "2ebe1b0af967bdcca920a48dff08f64bc1bf77b4",
+    "wonder-lantern-z30": "4a1cf2db97dbd764cacf6a391b78cc603cbf70ba",
     "nikon-firmware-patch": "8ef50cbc30fce8a0633eed94e04a4a051d036e07",
     "z8-qemu": "d50b07dbaeebae45b2cff936e5bfcd85251ac1fd"
   },

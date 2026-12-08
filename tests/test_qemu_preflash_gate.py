@@ -105,7 +105,7 @@ class QemuPreflashGateTests(unittest.TestCase):
     def test_qemu_source_is_pinned(self) -> None:
         self.assertEqual(
             GATE.QEMU_COMMIT,
-            "34f6977ecfac3ceb642caff4dc927b695c2854a5",
+            "d371ead7b3804a90342a6b57bc5bc3d55124ab62",
         )
 
 

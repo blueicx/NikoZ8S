@@ -54,7 +54,7 @@ powershell -NoProfile -File D:\NIK\NikoZ8S\tools\run_qemu_preflash_gate.ps1 `
 ## 完整运行
 
 YCX81 QEMU Lab 只支持 Linux、WSL2 或 macOS。先按
-[上游构建说明](https://github.com/YCX81/z8-qemu/blob/34f6977ecfac3ceb642caff4dc927b695c2854a5/docs/build.md)
+[上游构建说明](https://github.com/YCX81/z8-qemu/blob/d371ead7b3804a90342a6b57bc5bc3d55124ab62/docs/build.md)
 编译固定提交的 `qemu-system-aarch64`，并将运行目录放在 Linux 原生文件系统，
 不要放在 Windows 挂载目录。然后在该 Linux 环境执行：
 

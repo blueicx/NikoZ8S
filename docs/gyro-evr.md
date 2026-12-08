@@ -178,7 +178,7 @@ C 3.11 拓扑相容，不能自动外推到 C 3.12，也不能证明真机同帧
 检查过的公开项目提交：
 
 - WonderLantern Z30：
-  `53fb37ddf25782304e59ebaaa471198460cca1a2`
+  `4a1cf2db97dbd764cacf6a391b78cc603cbf70ba`
 - XinmiaoZhao NikonFirmwarePatch：
   `8ef50cbc30fce8a0633eed94e04a4a051d036e07`
 - RdWing z8-qemu：
@@ -187,10 +187,13 @@ C 3.11 拓扑相容，不能自动外推到 C 3.12，也不能证明真机同帧
 Z30 从 `badbc8d` 到 `2ebe1b0` 的新增内容主要是内置模块自动启动时的
 Thumb 寄存器保持、待机/启动竞态修复，以及卡加载器的 FAT32 8.3 回退。
 后续 `c84fbb8` 修复竖拍、低电量、变焦、LUT 预览和焦点锁，`53fb37d`
-继续修复 i-menu 页徽标。这些更新没有改动本文引用的
-[`docs/gyro-evr.md`](https://github.com/WonderLantern/wonder-lantern-z30/blob/53fb37ddf25782304e59ebaaa471198460cca1a2/docs/gyro-evr.md)
-或 Z8 侧矩阵钩子，因此当前候选无需重建；下一次涉及 Gyro/IMU 路径的上游
-变更仍需重新审查。
+继续修复 i-menu 页徽标。`4a1cf2d` 又加入了面向 Z30 C 1.20 的卡上
+Mod SDK、Core API、Crash-Loop Guard、声明式菜单和 USB Mod 同步。这些改动
+明确针对 Z30/Zfc/Z50 的常驻 Loader 与卡侧运行时，不是可写入 Z8 Pure EL1
+包的通用二进制。它们没有改动本文引用的
+[`docs/gyro-evr.md`](https://github.com/WonderLantern/wonder-lantern-z30/blob/4a1cf2db97dbd764cacf6a391b78cc603cbf70ba/docs/gyro-evr.md)
+或 Z8 侧矩阵钩子，因此当前 Gyro 候选无需重建；下一次涉及 Gyro/IMU 路径的
+上游变更仍需重新审查。
 
 刷新后的静态审计见
 [`c0311-h265-route.json`](../reports/c0311-h265-route.json)。它仍保持
