@@ -36,8 +36,22 @@
 - 完整 sidecar ZIP SHA-256：
   `5f682a8f71a956dffb74a8f7126687a296f7a24468c3a047cec29e6cfb4f644c`
 
-仓库内只保存校验报告
-[`c0311-fenestra-r31-gyro-cardwav.json`](../reports/c0311-fenestra-r31-gyro-cardwav.json)，
+包含动态区域 AF S/M/L 的当前候选：
+
+- 文件：
+  `D:/NIK/work/z8-fenestra-r31/output-niko-r31-dynaf-cardwav-gyro/Z_8_0416.bin`
+- 显示/内部身份：`C 4.16` / `04.16.d1`
+- 大小：99,099,821 字节
+- SHA-256：
+  `81f71eb89320ec8d296ddc3b822c2122d7b6fba85befc7794fe8b3c42beaf029`
+- MAIN SHA-256：
+  `51aff338259a8b72a942f3db63d88f91471d653fddab810931ed87d68a80ecb6`
+
+仓库内保存 g1、a1 和 d1 的脱敏校验报告，例如
+[`c0311-fenestra-r31-gyro-cardwav.json`](../reports/c0311-fenestra-r31-gyro-cardwav.json)、
+[`c0311-fenestra-r31-af-cardwav-gyro.json`](../reports/c0311-fenestra-r31-af-cardwav-gyro.json)
+和
+[`c0311-fenestra-r31-dynaf.json`](../reports/c0311-fenestra-r31-dynaf.json)，
 不保存 Nikon 原厂固件、修改后的完整固件或 Fenestra 的预编译私有产物。
 
 ## 组合内容
@@ -64,8 +78,8 @@ NikoZ8S 在这份底座上增加：
 
 ## 打包工具入口
 
-本地 `Z8_4.52V3功能打包工具/build_tool.pyw`（界面版本 `4.52V5`）已增加
-三条明确分开的路线：
+本地 `Z8_4.52V3功能打包工具/build_tool.pyw`（界面版本 `4.52V6`）已提供
+四条明确分开的路线：
 
 1. 经典 `04.52` 路线：四组 NFP、单点 AF、卡内 WAV 与 Gyro 可按现有规则组合；
 2. YCX81 Fenestra r31 路线：固定输出 `04.16.g1` 候选，自动包含 Fenestra
@@ -73,14 +87,24 @@ NikoZ8S 在这份底座上增加：
    录像及直方图修复、原生 S&Q、只读 USB PTP、卡内 WAV 与 Gyro。
 3. YCX81 Fenestra r31 + AF 路线：输出 `04.16.a1`，在 g1 上重定位
    v36-lite 单点 AF core/arena 并桥接共享 hook。
+4. YCX81 Fenestra r31 + 动态区域 AF 路线：输出 `04.16.d1`，在 a1 上加入
+   D1–D6 模式门和原生显示追加钩子。
 
 YCX81 g1 路线调用
 [`tools/build_ycx81_profile.py`](../tools/build_ycx81_profile.py)，a1 路线调用
-[`tools/build_ycx81_af_profile.py`](../tools/build_ycx81_af_profile.py)。两个
-脚本都会先要求 `fenestra-z8` 和 `z8-qemu` 位于已审阅提交；a1 还要求
+[`tools/build_ycx81_af_profile.py`](../tools/build_ycx81_af_profile.py)，d1
+路线调用
+[`tools/build_dynamic_af_profile.py`](../tools/build_dynamic_af_profile.py)
+和
+[`tools/verify_dynamic_af_profile.py`](../tools/verify_dynamic_af_profile.py)。
+g1/a1 脚本都会先要求 `fenestra-z8` 和 `z8-qemu` 位于已审阅提交；a1 还要求
 South-Bridge AF 源目录位于已审阅提交。随后脚本调用离线组合构建器与独立
 验证器，生成 integration JSON、`功能摘要.md` 和完整 sidecar ZIP。如果上游
 HEAD 发生变化，脚本默认停止；审阅差异后可显式允许该次构建。
+d1 脚本要求原厂 C3.11、已审阅 a1 包、`build_dynamic_af_profile.py` 与
+`verify_dynamic_af_profile.py` 同时存在；GUI 在生成后还会回读包并核对固定
+SHA-256
+`81f71eb89320ec8d296ddc3b822c2122d7b6fba85befc7794fe8b3c42beaf029`。
 
 可以在 PowerShell 中先检查环境：
 
@@ -92,6 +116,16 @@ python D:\NIK\NikoZ8S\tools\build_ycx81_profile.py `
 python D:\NIK\NikoZ8S\tools\build_ycx81_af_profile.py `
   --root D:\NIK `
   --check-only
+
+python D:\NIK\NikoZ8S\tools\build_dynamic_af_profile.py `
+  --root D:\NIK `
+  --stock D:\NIK\work\z8-c0311-raw-pre\evidence\Z_8_0311.bin `
+  --a1 D:\NIK\work\z8-fenestra-r31\output-niko-r31-af-cardwav-gyro-final-wrapper\Z_8_0416.bin `
+  --output D:\NIK\work\z8-fenestra-r31\<fresh-d1>\Z_8_0416.bin
+
+python D:\NIK\NikoZ8S\tools\verify_dynamic_af_profile.py `
+  --root D:\NIK `
+  --candidate D:\NIK\work\z8-fenestra-r31\<fresh-d1>\Z_8_0416.bin
 ```
 
 也可以完全离线构建：
@@ -121,7 +155,8 @@ python D:\NIK\NikoZ8S\tools\fenestra_device_preflight.py `
 ```
 
 预检会核对原厂 C 3.11、原厂 C 3.12、Fenestra r31 黄金底座、
-`04.16.g1` 回归包、`04.16.a1` AF 包、独立验证报告及三个上游提交。通过后在
+`04.16.g1` 回归包、`04.16.a1` AF 包、`04.16.d1` 动态区域 AF 包、
+独立验证报告及三个上游提交。通过后在
 `work/z8-fenestra-r31/` 生成：
 
 - `DEVICE-TEST-PLAN.md`
@@ -131,8 +166,8 @@ python D:\NIK\NikoZ8S\tools\fenestra_device_preflight.py `
 脱敏的公开预检摘要见
 [`c0311-fenestra-device-preflight.json`](../reports/c0311-fenestra-device-preflight.json)。
 
-测试顺序固定为先验证未叠加的 Fenestra r31 底座，再验证 g1，最后验证
-a1 单点 AF。方案包含原厂回退文件、`FX` 图像区域门槛、无卡/无目录/
+测试顺序固定为先验证未叠加的 Fenestra r31 底座，再验证 g1、a1 单点 AF，
+最后验证 d1 动态区域 S/M/L。方案包含原厂回退文件、`FX` 图像区域门槛、无卡/无目录/
 `SAFE.FLAG` 三种安全旁路、H.265/S&Q/Live Photo/C64/竖屏/WAV/AF/Gyro
 冒烟项目、停止条件和证据字段。预检和生成方案都不访问相机、不写卡、不刷机；
 `device_write_authorized` 与 `camera_verified` 保持为 `false`。
@@ -147,7 +182,7 @@ a1 单点 AF。方案包含原厂回退文件、`FX` 图像区域门槛、无卡
 整机门禁入口为
 [`tools/run_qemu_preflash_gate.py`](../tools/run_qemu_preflash_gate.py)。
 它在 Windows 上可只执行包解析和本地 `MAIN` 身份核对；完整运行要求固定
-上游 QEMU 的 Linux、WSL2 或 macOS 环境，按原厂 C 3.11、p0、g1、a1
+上游 QEMU 的 Linux、WSL2 或 macOS 环境，按原厂 C 3.11、p0、g1、a1、d1
 顺序启动，并对自定义级检查空白卡、`SAFE.FLAG` 和活动扩展卡。具体命令与
 证据目录见[整机 QEMU 刷机前门禁](qemu-preflash-gate.md)。
 
@@ -160,10 +195,11 @@ python D:\NIK\NikoZ8S\tools\stage_fenestra_device_test.py `
 ```
 
 脚本使用硬链接（跨卷时回退为复制）组织 `04.16.p0` 底座、`04.16.g1`
-回归包、`04.16.a1` 最终 AF 包，以及互相独立的 C3.11 恢复卡、C3.12
+回归包、`04.16.a1` AF 包和 `04.16.d1` 动态区域 AF 包，以及互相独立的
+C3.11 恢复卡、C3.12
 恢复卡和 `SAFE.FLAG` 探针卡。每张恢复卡根目录只有一个固件文件。每个阶段
 先以不存在精确名称 `FENESTRA/` 或
-`CUSTOM_SOUND/` 的安全布局启动；g1/a1 的中性测试音位于
+`CUSTOM_SOUND/` 的安全布局启动；g1/a1/d1 的中性测试音位于
 `CUSTOM_SOUND.activate-later/Z8TEST.WAV`，只有裸镜像连续启动通过后才改名
 激活。该音是 0.10 秒、48 kHz、双声道、16-bit PCM，只验证格式与播放链，
 不是猫叫。脚本不枚举或写入任何相机或可移动卡。脱敏结果见

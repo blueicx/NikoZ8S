@@ -79,9 +79,12 @@ the unresolved forced-seed and seed-injection changes remain excluded.
 8. Test `04.16.a1` after the same extension-free first boot, then verify the AF
    menu, detection box, checkbox refresh
    and persistence.
-9. Test a generated PCM tone. Cat-recording integration is outside the current
+9. Test `04.16.d1` last. Verify dynamic S/M/L frames, native assist points,
+   AF-ON timing, L-box granularity, checkbox refresh and persistence; stop on
+   any regression before returning to earlier stages.
+10. Test a generated PCM tone. Cat-recording integration is outside the current
    approved scope.
-10. Compare Fenestra-base and combined Gyro clips using the same motion,
+11. Compare Fenestra-base and combined Gyro clips using the same motion,
    exposure, focal length and encoding settings.
 
 The generated operational checklist is
@@ -104,7 +107,7 @@ No row may be promoted to `camera_verified=true` without a recorded physical
 device result.
 
 Before device testing, keep `full_qemu=false` until the pinned whole-guest model
-actually boots all four ordered stages. After a failed flash, official-card recovery is
+actually boots all five ordered stages. After a failed flash, official-card recovery is
 available only while the updater can start; `SAFE.FLAG` bypasses card-configured
 extensions and does not roll back merged firmware code. See
 [pre-flash qualification and recovery](preflash-and-recovery.md). The staged

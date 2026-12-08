@@ -31,8 +31,8 @@ NikoZ8S 是一个面向 Nikon Z8 的个人、离线、可复现固件研究项�
 - YCX81 的 Fenestra r31 已作为独立的相机端上游组件接入本地离线构建流程；
   Gyro、卡内 WAV 与重定位单点 AF 已完成组合，详见
   [Fenestra r31 组合说明](docs/fenestra-r31.md)。
-- 本地工具已升级为 `4.52V5`（目录仍沿用原始 `Z8_4.52V3功能打包工具`），
-  并增加 YCX81 r31 路线。该路线固定打包 Fenestra
+- 本地工具已升级为 `4.52V6`（目录仍沿用原始 `Z8_4.52V3功能打包工具`），
+  并提供 YCX81 r31 的 g1、a1、d1 三条路线。这些路线固定打包 Fenestra
   全部相机端功能、四组 NFP、卡内 WAV 与 Gyro；QEMU 的设备模型、Wave5
   模型、虚拟卡和实验测试驱动仍留在电脑侧，不写进固件。
 - C 3.12 Gyro-only、C 3.11 经典最大组合和 C 3.11 Fenestra 组合的基线、
@@ -120,12 +120,13 @@ NikoZ8S 是一个面向 Nikon Z8 的个人、离线、可复现固件研究项�
   模式门和 `0x40380470` 原生显示追加钩子；钩子重定位到 `0x401dca20`，
   不采用尚未定论的 D7、种子注入和模块遥测写。完整包 SHA-256 为
   `81f71eb89320ec8d296ddc3b822c2122d7b6fba85befc7794fe8b3c42beaf029`
-- YCX81 打包入口：图形工具中的 g1/a1 路线会检查
+- YCX81 打包入口：图形工具中的 g1/a1/d1 路线会检查
   `fenestra-z8` 与 `z8-qemu` 固定提交，调用离线构建器、独立验证器，
-  写入来源记录并生成包含 sidecar 的 ZIP；动态区域 AF d1 使用独立
-  `build_dynamic_af_profile.py` / `verify_dynamic_af_profile.py`
+  写入来源记录并生成包含 sidecar 的 ZIP；动态区域 AF d1 路线使用独立
+  `build_dynamic_af_profile.py` / `verify_dynamic_af_profile.py`，
+  从固定 a1 输入生成，随后验证并回读固定包哈希。
 - Fenestra 实机预检：原厂 C3.11/C3.12、r31 底座、`04.16.g1` 与
-  `04.16.a1`、验证报告和上游提交均已核对；三阶段测试、独立恢复卡、
+  `04.16.a1`、`04.16.d1`、验证报告和上游提交均已核对；四阶段测试、独立恢复卡、
   `SAFE.FLAG` 安全旁路、停止条件与原厂恢复方案已生成。没有访问、刷写或
   写入实体相机
 - Z8 项目兼并复查：已核对 NijiN、Fenestra 插件分支、Negative Auto、
@@ -138,9 +139,9 @@ NikoZ8S 是一个面向 Nikon Z8 的个人、离线、可复现固件研究项�
   实机启动必须先以无 `FENESTRA/` 状态验证镜像，恢复仅在更新器可达时有
   明确路径，详见[上机前测试与恢复](docs/preflash-and-recovery.md)
 - 整机 QEMU 刷机前门禁：`tools/run_qemu_preflash_gate.py` 会从固定包提取
-  仅供仿真的 `MAIN`，按原厂 C 3.11 → `p0` → `g1` → `a1` 运行空白卡、
+  仅供仿真的 `MAIN`，按原厂 C 3.11 → `p0` → `g1` → `a1` → `d1` 运行空白卡、
   `SAFE.FLAG` 和活动扩展卡三组检查；任何未知 MMIO、panic、启动或菜单
-  失败都会停止。四个仿真 `MAIN` 的包身份与哈希已预检通过，但当前 Windows
+  失败都会停止。五个仿真 `MAIN` 的包身份与哈希已预检通过，但当前 Windows
   环境没有可用 Linux/WSL2，所以整机运行仍为 `NOT_RUN`，`full_qemu=false`；
   详见 [QEMU 门禁](docs/qemu-preflash-gate.md) 与
   [输入预检报告](reports/c0311-qemu-preflight-inputs.json)
@@ -153,7 +154,8 @@ NikoZ8S 是一个面向 Nikon Z8 的个人、离线、可复现固件研究项�
   CRC 和确定性重建。它仍只属于静态候选；真实动态框、辅助点共存、L 档
   框粒度、持久化和 AF 稳定性均未在相机上验收
 - Gyro 共同限制：同帧 H.265 传递与真机效果尚未验收
-- 本地 `4.52V5` 工具保留经典 04.52 路线的 Gyro 第 ⑦ 项；包含四组上游功能、卡内 WAV 和
+- 本地 `4.52V6` 工具保留经典 04.52 路线的 Gyro 第 ⑦ 项，并新增
+  YCX81 d1 第四路线；包含四组上游功能、卡内 WAV 和
   单点 AF 的最大组合已通过确定性离线校验
 - 修改固件包：仓库内不提供；本地 C 3.12 Gyro-only 与 C 3.11 / 04.52
   组合离线候选已生成
